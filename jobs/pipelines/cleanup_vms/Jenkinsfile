@@ -65,9 +65,10 @@ pipeline {
                             passwordVariable: "JENKINS_API_TOKEN"
                         )]) {
                             def jenkinsArgs = [
-                                "--jenkins-url 'http://10.243.80.28:8080/'",
+                                "--jenkins-url ${env.JENKINS_URL}",
                                 "--jenkins-user ${JENKINS_API_USER}",
-                                "--jenkins-token ${JENKINS_API_TOKEN}"
+                                "--jenkins-token ${JENKINS_API_TOKEN}",
+                                "--jenkins-insecure"
                             ]
                             // Do not echo the token; withCredentials masks it,
                             // but keep it out of the logged command regardless.
