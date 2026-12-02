@@ -4,6 +4,9 @@
 def gitDir = "cephci"
 def venvDir = "venv"
 def ibmcCredFile = "osp-cred"  // Matches standard convention (no .yaml extension)
+// Jenkins credentials entry (username + API token) used to query running builds
+// so that VMs owned by active jobs are protected from deletion.
+def jenkinsApiCredentialId = "jenkins-api-token"
 
 pipeline {
     agent { label "infra" }
@@ -51,13 +54,30 @@ pipeline {
                         ]
                         if (params.DELETE)      args.add("--delete")
                         if (params.DRY_RUN)     args.add("--dry-run")
-                        def command = "${py} ${args.join(' ')}"
-                        echo "Running: ${command}"
-                        try {
-                            sh command
-                        } catch (Exception e) {
-                            echo "Exception details: ${e}"
-                            error "VM cleanup script failed: ${e.message}"
+
+                        // Query this Jenkins server for running builds so the
+                        // cleanup script can spare their VMs. If the query
+                        // fails while deletion is active, the script aborts
+                        // (fail-closed) rather than risk deleting in-use VMs.
+                        withCredentials([usernamePassword(
+                            credentialsId: jenkinsApiCredentialId,
+                            usernameVariable: "JENKINS_API_USER",
+                            passwordVariable: "JENKINS_API_TOKEN"
+                        )]) {
+                            def jenkinsArgs = [
+                                "--jenkins-url ${env.JENKINS_URL}",
+                                "--jenkins-user ${JENKINS_API_USER}",
+                                "--jenkins-token ${JENKINS_API_TOKEN}"
+                            ]
+                            // Do not echo the token; withCredentials masks it,
+                            // but keep it out of the logged command regardless.
+                            echo "Running: ${py} ${args.join(' ')} ${jenkinsArgs[0]} ${jenkinsArgs[1]} --jenkins-token ****"
+                            try {
+                                sh "${py} ${(args + jenkinsArgs).join(' ')}"
+                            } catch (Exception e) {
+                                echo "Exception details: ${e}"
+                                error "VM cleanup script failed: ${e.message}"
+                            }
                         }
                     }
                 }
