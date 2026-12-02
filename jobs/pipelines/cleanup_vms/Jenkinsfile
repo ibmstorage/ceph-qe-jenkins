@@ -65,7 +65,7 @@ pipeline {
                             passwordVariable: "JENKINS_API_TOKEN"
                         )]) {
                             def jenkinsArgs = [
-                                "--jenkins-url ${env.JENKINS_URL}",
+                                "--jenkins-url 'http://10.243.80.28:8080/'",
                                 "--jenkins-user ${JENKINS_API_USER}",
                                 "--jenkins-token ${JENKINS_API_TOKEN}"
                             ]
