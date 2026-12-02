@@ -9,7 +9,8 @@ def releases = [
     [name: "tentacle", label: "Tentacle", shortName: "ten", versions: ["9.2", "9.1", "9.0"], metadata: "metadata/tentacle/scalability.yaml"]
 ]
 
-// Top-level keys and their suite names. Ignores comments and nested metadata.
+// Top-level keys, suite titles, and suite file paths.
+// Ignores comments and nested metadata. The suite: line follows its name: line.
 def loadScaleSuites(String path) {
     def currentKey = null
     def found = []
@@ -25,7 +26,12 @@ def loadScaleSuites(String path) {
         }
         def nameMatch = (trimmed =~ /^(?:-\s+)?name:\s*(?:"([^"]+)"|(\S+))\s*$/)
         if (nameMatch && currentKey) {
-            found << [key: currentKey, name: nameMatch[0][1] ?: nameMatch[0][2]]
+            found << [key: currentKey, name: nameMatch[0][1] ?: nameMatch[0][2], suite: null]
+            return
+        }
+        def suiteMatch = (trimmed =~ /^suite:\s*(?:"([^"]+)"|(\S+))\s*$/)
+        if (suiteMatch && currentKey && found && found[-1].key == currentKey && !found[-1].suite) {
+            found[-1].suite = suiteMatch[0][1] ?: suiteMatch[0][2]
         }
     }
     return found
@@ -37,12 +43,17 @@ releases.each { rel ->
         def base = suite.key.replace("_", "-")
         def slug = seen[base] ? "${base}-${seen[base]}" : base
         seen[base] = (seen[base] ?: 0) + 1
+        if (!suite.suite || !suite.suite.contains("/")) {
+            throw new IllegalStateException(
+                "Suite '${suite.name}' in ${rel.metadata} needs a suite file path"
+            )
+        }
         jobsConfiguration.add([
             name: "scalability/scale-${rel.name}-${slug}-ci",
             displayName: "Scale - ${rel.label} - ${suite.name}",
             prefix: "scale-${rel.shortName}-${slug}",
             metadataJob: suite.key,
-            suiteName: suite.name,
+            suiteFile: suite.suite,
             fg: ["scalability"],
             logLevel: ["ERROR", "INFO", "DEBUG"],
             vpc: ["vpc-scale-tokyo"],
@@ -84,8 +95,8 @@ for (jobConfig in jobsConfiguration) {
                 choiceParam("METADATA_JOB", [jobConfig.metadataJob], "Key in metadata/<release>/scalability.yaml")
                 choiceParam(
                     "SUITE",
-                    [jobConfig.suiteName],
-                    "Suite from metadata/<release>/scalability.yaml for this job."
+                    [jobConfig.suiteFile],
+                    "Suite file from metadata/<release>/scalability.yaml. The parent directory is used in the log path."
                 )
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")

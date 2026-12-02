@@ -2,7 +2,8 @@
 @Library("ceph-qe-libs@main") _
 
 // Scalability pipeline. METADATA_JOB is the key in metadata/<release>/scalability.yaml.
-// SUITE is the one suite entry under that key to deploy.
+// SUITE is the suite file under that key. It is a path so the shared log-path
+// step can use the parent directory, the same way the manual test executor does.
 def job = params.METADATA_JOB
 def jobConfigs = [:]
 
@@ -80,13 +81,12 @@ pipeline {
         stage("Get Stages") {
             steps {
                 script {
-                    // Deploy only the suite selected in SUITE.
+                    // Deploy only the suite file selected in SUITE.
                     def stageMeta = suites[job]
                     if (!stageMeta?.suites) {
                         error("No suites for ${params.SUITE} (${job}) in metadata for build ${jobConfigs.rhBuild}")
                     }
-                    def selectedName = params.SUITE.replace(" ", "_").replace(".", "_").replace("-", "_")
-                    def selected = stageMeta.suites.findAll { it.name == selectedName }
+                    def selected = stageMeta.suites.findAll { it.suite == params.SUITE }
                     if (!selected) {
                         error("Suite ${params.SUITE} was not returned for ${job}")
                     }
