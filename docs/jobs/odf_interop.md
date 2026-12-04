@@ -56,7 +56,7 @@ The pipeline always executes the complete end-to-end workflow:
 ### Automated Cluster Management
 - **Environment name**: `interop-<build-number>` (or `ENV_NAME` override); OpenShift name auto-generated as `ocp-ibmc-<4hex>`
 - **IBM Cloud VPC deployment**: Uses existing VPC infrastructure
-- **DNS management**: Automatic Route53 configuration via AWS
+- **DNS management**: Automatic Route53 in hosted zone `ceph.qe.lab.aws` (Casc `aws-ci-acces-key` / `aws-ci-secret-key`)
 - **Credential management**: Secure injection from Jenkins secrets
 
 ### Storage Testing
@@ -263,11 +263,10 @@ User: john.doe | Cluster: ocp-ibmc-29031a | OCP: 4.20.13 (released) | Ceph: rhce
 - `ibmc-api-key` - IBM Cloud API key
 - `ibm-cos-acces-key` - IBM COS HMAC access key
 - `ibm-cos-secret-key` - IBM COS HMAC secret key
-- `aws-systest-access` - AWS access key (for Route53)
-- `aws-systest-secret-access` - AWS secret key (for Route53)
+- `aws-ci-acces-key` - AWS access key (Route53 / Ceph Fringe account; Casc id spelling)
+- `aws-ci-secret-key` - AWS secret key (Route53 / Ceph Fringe account)
 - `ocs-pull-secret` - OCP pull secret (Jenkins **file** credential; JSON content, CasC `secretBytes` from base64-encoded file)
-- `gh-ceph-qe-sa-pat` - GitHub.com PAT for cloning `ceph-qe-jenkins` / `ceph-qe-interop` / ocs-ci
-- `ceph-qe-sa-pat` - GitHub IBM PAT (legacy / remaining IBM-hosted repos)
+- `ceph-qe-sa-pat` - GitHub PAT for Job DSL SCM and cloning `ceph-qe-jenkins` / `ceph-qe-interop` / ocs-ci (same credential as Scale CES / BVT)
 
 ### IBM Cloud Resources
 - Existing VPC (`vpc-ceph-integration`)

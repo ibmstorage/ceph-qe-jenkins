@@ -13,7 +13,7 @@ def job = pipelineJob("odf-interop") {
                     branch("*/main")
                     remote {
                         url("https://github.com/ibmstorage/ceph-qe-jenkins.git")
-                        credentials("gh-ceph-qe-sa-pat")
+                        credentials("ceph-qe-sa-pat")
                     }
                 }
             }

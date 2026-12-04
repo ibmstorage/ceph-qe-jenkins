@@ -329,7 +329,7 @@ stable:
 | **IBM Cloud VPC** | All CI test pipelines | Provision VSI test VMs |
 | **IBM Cloud COS** (`ceph-qe-logs`) | `publishTestResults`, ODF Interop | Archive test logs |
 | **AWS EC2** | CI test pipelines (CLOUD_TYPE=aws) | Alternative test VM platform |
-| **AWS Route53** | ODF Interop | DNS for OCP cluster |
+| **AWS Route53** (`ceph.qe.lab.aws`) | ODF/FDF Interop | DNS for OCP cluster (Ceph Fringe account) |
 | **IBM Container Registry** (`cp.icr.io`, `cp.stg.icr.io`) | Sync pipelines | Source for IBM Ceph images |
 | **Red Hat Registries** (`registry.redhat.io`, `brew.registry.redhat.io`, `quay.io`) | Sync pipelines | Source for RH images |
 | **Internal NGINX Registry** (`nginx-vm-01.qe.ceph.lab:5000`) | All CI pipelines | Local mirror for all container images |
@@ -357,8 +357,8 @@ Key credential IDs and their usage:
 | `cephci-conf` | File (YAML → `.cephci.yaml`) | CephCI lab config on agents (`~/.cephci.yaml`); source `/secrets/cephci_conf` — see [structure](secrets/cephci_conf.md) |
 | `aws-osp-cred` | File (YAML) | AWS CI pipelines |
 | `all-cr-auth` | File (JSON) | Skopeo authentication for all container registries |
-| `ceph-qe-sa-pat` | Username+Password | Git clone of IBM GitHub repos (manifest, jenkins) |
-| `gh-ceph-qe-sa-pat` | String | GitHub.com PAT |
+| `ceph-qe-sa-pat` | Username+Password | Git clone of GitHub repos (jenkins, interop, zipper, ocs-ci, manifest) |
+| `gh-ceph-qe-sa-pat` | String | GitHub.com PAT (remaining callers e.g. compose sync) |
 | `icr-token` / `stg-icr-token` | String | IBM Container Registry authentication |
 | `vmLoginAccessKey` | SSH key | Casc SSH credential (not used by Scale CES for OpenSSH FIPS key) |
 | `ceph-qe-sa-svc-fips` | File | Scale CES guest SSH (`ci-user-rsa-fips`); Casc `readFileBase64:/secrets/ceph_qe_sa_svc_fips` |
@@ -366,7 +366,7 @@ Key credential IDs and their usage:
 | `ibmc-api-key` / `ibmc-account-id` | String | ODF Interop / Scale CES IBM Cloud operations |
 | `rh-cdn-access` | Username+Password | Scale CES RHSM (`rhel_subscription` in credentials.yaml) |
 | `ibm-cos-acces-key` / `ibm-cos-secret-key` | String | rclone upload to IBM COS |
-| `aws-systest-access` / `aws-systest-secret-access` | String | ODF Interop Route53 DNS |
+| `aws-ci-acces-key` / `aws-ci-secret-key` | String | ODF/FDF Interop Route53 DNS (Ceph Fringe AWS account) |
 | `ocs-pull-secret` | File (JSON) | OCP pull secret for ODF Interop |
 | `ibm-si-tenant` | File (JSON → `si-tenant.json`) | Call-home Storage Insights tenant; source `/secrets/ibm_si_tenant` |
 | `gcp-service-account` | File (JSON) | Google Sheets result publishing |
