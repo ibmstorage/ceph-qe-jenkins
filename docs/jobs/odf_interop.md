@@ -56,7 +56,7 @@ The pipeline always executes the complete end-to-end workflow:
 ### Automated Cluster Management
 - **Environment name**: `interop-<build-number>` (or `ENV_NAME` override); OpenShift name auto-generated as `ocp-ibmc-<4hex>`
 - **IBM Cloud VPC deployment**: Uses existing VPC infrastructure
-- **DNS management**: Automatic Route53 configuration via AWS
+- **DNS management**: Automatic Route53 in hosted zone `makestoragegreatagain.com` (Casc `aws-ci-acces-key` / `aws-ci-secret-key`)
 - **Credential management**: Secure injection from Jenkins secrets
 
 ### Storage Testing
@@ -139,12 +139,13 @@ For **released** ODF (`ODF_CHANNEL=released`, no catalog image), the ceph-intero
 | `WORKER_COUNT` | `3` | Worker nodes when `EC_SCHEME=false` (min 3). If a scheme is selected and this is lower than k+m+1, the build raises it |
 | `EC_SCHEME` | `false` | `false` (replica defaults), `2+2` (5 workers), or `4+2` (7 workers). Sets day-1 EC on RBD, CephFS, and RGW in the per-build context and ODF profile, and `DEPLOYMENT.ec_default_pools` for ocs-ci |
 | `ENABLE_FIPS` | `false` | When true, sets `openshift.*.fips: true` in the per-build configuration (install-time FIPS via `openshift-install-fips`). Requires OCP ≥ 4.16 |
+| `OS_IMAGE_STREAM` | (empty) | Optional install-config `osImageStream`. Empty = installer default. Choices: `rhel-9`, `rhel-10`, `centos-10`. Unsupported for the resolved OCP installer fails preflight (no silent fallback) |
 | `DEVICE_SIZE` | `50` | OSD disk size in GB |
 | `DEVICE_COUNT` | `3` | Number of OSD disks per worker |
 | `PVC_COUNT` | `2` | PVCs per storage type for workload tests |
 | `EMAIL_ADDRESS` | devops DL + stakeholders | Notification email recipients (comma-separated) |
 
-IBM Cloud SSH key names are fixed in the Jenkins configuration template (`ceph-qe-sa`, `ceph-qe-sa-svc`); they are not job parameters.
+IBM Cloud VPC SSH key names are fixed in the Jenkins patch / interop profile (`ceph-qe-sa`, `ceph-qe-sa-svc`, `ci-user-rsa-fips`); they are not job parameters. (`ceph-qe-sa-svc-fips` is the Jenkins *file credential* for that RSA private key, not the VPC key name.)
 
 ### Repository Configuration
 
@@ -263,11 +264,10 @@ User: john.doe | Cluster: ocp-ibmc-29031a | OCP: 4.20.13 (released) | Ceph: rhce
 - `ibmc-api-key` - IBM Cloud API key
 - `ibm-cos-acces-key` - IBM COS HMAC access key
 - `ibm-cos-secret-key` - IBM COS HMAC secret key
-- `aws-systest-access` - AWS access key (for Route53)
-- `aws-systest-secret-access` - AWS secret key (for Route53)
+- `aws-ci-acces-key` - AWS access key (Route53 / Ceph Fringe account; Casc id spelling)
+- `aws-ci-secret-key` - AWS secret key (Route53 / Ceph Fringe account)
 - `ocs-pull-secret` - OCP pull secret (Jenkins **file** credential; JSON content, CasC `secretBytes` from base64-encoded file)
-- `gh-ceph-qe-sa-pat` - GitHub.com PAT for cloning `ceph-qe-jenkins` / `ceph-qe-interop` / ocs-ci
-- `ceph-qe-sa-pat` - GitHub IBM PAT (legacy / remaining IBM-hosted repos)
+- `ceph-qe-sa-pat` - GitHub PAT for Job DSL SCM and cloning `ceph-qe-jenkins` / `ceph-qe-interop` / ocs-ci (same credential as Scale CES / BVT)
 
 ### IBM Cloud Resources
 - Existing VPC (`vpc-ceph-integration`)
