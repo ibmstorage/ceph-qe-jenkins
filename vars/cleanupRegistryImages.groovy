@@ -223,7 +223,8 @@ def mapManifestToLocalImage(String manifestImage, String vendor, String registry
     }
 
     def sourceRegistry = parts[0]
-    def pathAndTag = parts[1..-1].join('/')
+    // Match syncBlueImages/syncContainerImage: store digests as tags, not @sha256
+    def pathAndTag = parts[1..-1].join('/').replaceAll(/@sha256:/, ':')
 
     def targetRepo = determineTargetRepo(sourceRegistry, vendor)
     if (!targetRepo) {
