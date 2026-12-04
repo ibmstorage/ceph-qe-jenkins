@@ -42,6 +42,11 @@ DEFAULT_IBM_QE_EU: dict[str, Any] = {
     "worker": {"profile": "bx2-16x64", "volume_profile": "osd-3x50gb"},
 }
 
+# Route53 hosted zone owned by Casc aws-ci-acces-key / aws-ci-secret-key (Ceph Fringe).
+INTEROP_BASE_DOMAIN = "ceph.qe.lab.aws"
+# Casc aws-ci-acces-key / aws-ci-secret-key (Ceph Fringe) → ceph.qe.lab.aws
+INTEROP_HOSTED_ZONE_ID = "Z015756139EYXSHL10JIO"
+
 
 def load_yaml(path: Path) -> dict[str, Any]:
     with path.open(encoding="utf-8") as handle:
@@ -92,10 +97,15 @@ def patch_configuration(config: dict[str, Any], args: dict[str, Any]) -> None:
     product = str(args.get("product", "odf")).lower()
     infra_profile = str(args.get("infra_profile", "qe_eu"))
 
+    base_domain = str(args.get("base_domain") or INTEROP_BASE_DOMAIN).strip()
+    hosted_zone_id = str(
+        args.get("hosted_zone_id") or INTEROP_HOSTED_ZONE_ID
+    ).strip()
+
     openshift_profiles = ensure_profiles(config, "openshift")
     openshift_profiles[str(args["openshift_profile"])] = {
         "base_name": "ocp-ibmc",
-        "base_domain": "ceph-qe.rh-ocs.com",
+        "base_domain": base_domain,
         "version": args.get("ocp_version", ""),
         "channel": args.get("ocp_channel", "released"),
         "fips": _as_bool(args.get("fips", False)),
@@ -106,6 +116,16 @@ def patch_configuration(config: dict[str, Any], args: dict[str, Any]) -> None:
         "machine_network_cidr": "10.243.0.0/16",
         "service_network_cidr": "172.30.0.0/16",
     }
+
+    # Deployment contexts use dns_profile: route53_qe — keep zone aligned with base_domain.
+    aws_profiles = ensure_profiles(config, "aws")
+    route53 = aws_profiles.get("route53_qe")
+    route53 = dict(route53) if isinstance(route53, dict) else {}
+    route53["region"] = str(args.get("aws_region") or route53.get("region") or "us-east-1")
+    route53["hosted_zone_name"] = base_domain
+    # Prefer explicit id; otherwise clear stale id so runtime resolves from name.
+    route53["hosted_zone_id"] = hosted_zone_id
+    aws_profiles["route53_qe"] = route53
 
     ibm_profiles = ensure_profiles(config, "ibm_cloud")
     ibm = ibm_profiles.get(infra_profile)
@@ -207,6 +227,15 @@ def main() -> int:
 
     print(f"wrote {output_path} (from {base_path})")
     print(f"  openshift.{openshift_profile}.version={args.get('ocp_version', '')}")
+    print(
+        f"  openshift.{openshift_profile}.base_domain="
+        f"{config.get('openshift', {}).get('profiles', {}).get(openshift_profile, {}).get('base_domain', '')}"
+    )
+    route53 = config.get("aws", {}).get("profiles", {}).get("route53_qe", {})
+    print(
+        f"  aws.route53_qe.hosted_zone_name={route53.get('hosted_zone_name', '')} "
+        f"id={route53.get('hosted_zone_id', '')}"
+    )
     print(
         f"  openshift.{openshift_profile}.fips="
         f"{_as_bool(args.get('fips', False))}"

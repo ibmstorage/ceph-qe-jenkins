@@ -11,7 +11,6 @@ def job = pipelineJob("scale-ces") {
                     branch("*/main")
                     remote {
                         url("https://github.com/ibmstorage/ceph-qe-jenkins.git")
-                        // Same credential as bvt_ci / most IBM Cloud jobs (not gh-ceph-qe-sa-pat).
                         credentials("ceph-qe-sa-pat")
                     }
                 }

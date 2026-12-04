@@ -16,8 +16,8 @@ pipeline {
         IBM_CLOUD_ACCOUNT_ID    = credentials('ibmc-account-id')
         IBM_COS_HMAC_ACCESS_KEY = credentials('ibm-cos-acces-key')
         IBM_COS_HMAC_SECRET_KEY = credentials('ibm-cos-secret-key')
-        AWS_ACCESS_KEY_ID       = credentials('aws-systest-access')
-        AWS_SECRET_ACCESS_KEY   = credentials('aws-systest-secret-access')
+        AWS_ACCESS_KEY_ID       = credentials('aws-ci-acces-key')
+        AWS_SECRET_ACCESS_KEY   = credentials('aws-ci-secret-key')
 
         VENV_DIR       = "${WORKSPACE}/ceph-interop/.venv"
         OCSCI_VENV_DIR = "${WORKSPACE}/ocs-ci/.venv"
@@ -85,7 +85,7 @@ pipeline {
                     git(
                         url: params.CEPH_INTEROP_REPO,
                         branch: params.CEPH_INTEROP_BRANCH.trim(),
-                        credentialsId: "gh-ceph-qe-sa-pat"
+                        credentialsId: "ceph-qe-sa-pat"
                     )
                 }
             }
@@ -203,7 +203,7 @@ pipeline {
                     git(
                         url: params.OCS_CI_REPO,
                         branch: params.OCS_CI_BRANCH?.trim() ?: 'master',
-                        credentialsId: "gh-ceph-qe-sa-pat"
+                        credentialsId: "ceph-qe-sa-pat"
                     )
                 }
             }
