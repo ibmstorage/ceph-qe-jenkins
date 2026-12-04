@@ -42,8 +42,8 @@ class cephciConfigs {
 
     // rhel-9 → 9.8, rhel-10 → 10.2 (same pinning as ibm-eu-rhel-*-latest)
     static final Map IBMC_REGIONAL_INVENTORY = [
-        "rhel-9" : "conf/inventory/ibm-rhel-9.8.yaml",
-        "rhel-10": "conf/inventory/ibm-rhel-10.2.yaml",
+        "rhel-9" : "conf/inventory/ibm-rhel-9.9.yaml",
+        "rhel-10": "conf/inventory/ibm-rhel-10.3.yaml",
     ]
 
     /**
