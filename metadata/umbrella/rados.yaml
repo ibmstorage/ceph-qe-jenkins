@@ -113,10 +113,11 @@ regression:
       vm-size:
         ibmc: cx2-4x8
       # VM count: 6
-    # Commented out for now, as the upgrade tests need to be updated for the 10.0 release.
-    # - name: "RADOS Test - OSD ok to upgrade tests"
-    #   suite: suites/umbrella/rados/tier-2_rados_test_osd_ok_to_upgrade.yaml
-    #   global-conf: conf/umbrella/rados/16-node-cluster-1-client.yaml
+    - name: "RADOS Test - OSD ok to upgrade tests"
+      suite: suites/umbrella/rados/tier-2_rados_test_osd_ok_to_upgrade.yaml
+      global-conf: conf/umbrella/rados/16-node-cluster-1-client.yaml
+      vm-size:
+        ibmc: cx2-4x8
       # VM count: 17
 extended_regression:
   metadata:
