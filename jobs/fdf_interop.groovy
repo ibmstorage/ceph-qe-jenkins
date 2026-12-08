@@ -14,7 +14,7 @@ def job = pipelineJob("fdf-interop") {
                     branch("*/main")
                     remote {
                         url("https://github.com/ibmstorage/ceph-qe-jenkins.git")
-                        credentials("gh-ceph-qe-sa-pat")
+                        credentials("ceph-qe-sa-pat")
                     }
                 }
             }
@@ -117,6 +117,12 @@ def job = pipelineJob("fdf-interop") {
                 "ENABLE_FIPS",
                 false,
                 "Install OCP with FIPS (openshift-install-fips). Requires OCP ≥ 4.16. Sets openshift profile fips: true in the per-build configuration."
+            )
+
+            choiceParam(
+                "OS_IMAGE_STREAM",
+                ["", "rhel-9", "rhel-10", "centos-10"],
+                "Optional install-config osImageStream. Empty = installer default. Supported: rhel-9, rhel-10, centos-10 (validated by openshift-install; unsupported fails preflight)."
             )
 
             stringParam(

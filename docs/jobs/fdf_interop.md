@@ -65,6 +65,7 @@ FDF job exposes deployment parameters only (no `OCS_CI_*`, `PVC_COUNT`, or `INTE
 - `IBM_REGION`, `VPC_NAME`, `MASTER_COUNT`, `WORKER_COUNT`, `DEVICE_SIZE`, `DEVICE_COUNT`
 - `EC_SCHEME` — `false` (default, replica), `2+2` (workers raised to 5), or `4+2` (workers raised to 7). Day-1 EC for default RBD, CephFS, and RGW. A higher `WORKER_COUNT` is kept.
 - `ENABLE_FIPS` — `false` by default. When true, sets `openshift.*.fips: true` (install-time FIPS). Requires OCP ≥ 4.16.
+- `OS_IMAGE_STREAM` — empty by default (installer default). Choices: `rhel-9`, `rhel-10`, `centos-10`. Unsupported stream fails ceph-interop preflight.
 - `ENV_NAME`, `EMAIL_ADDRESS`
 
 ## Artifacts

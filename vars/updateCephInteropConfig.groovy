@@ -39,6 +39,7 @@ def call(Map parameters) {
     def ecDataChunks = ec.k as Integer
     def ecCodingChunks = ec.m as Integer
     def enableFips = asBool(params.ENABLE_FIPS)
+    def osImageStream = params.OS_IMAGE_STREAM?.toString()?.trim() ?: ''
     def cephImage = params.CEPH_IMAGE?.trim() ?: ''
     def ibmRegion = params.IBM_REGION?.trim() ?: 'eu-de'
     def vpcName = params.VPC_NAME?.trim() ?: 'vpc-ceph-integration'
@@ -128,6 +129,7 @@ def call(Map parameters) {
         ec_coding_chunks     : ecCodingChunks,
         ec_failure_domain    : 'host',
         fips                 : enableFips,
+        os_image_stream      : osImageStream,
     ]
     writeJSON file: 'configs/.jenkins-patch.json', json: patchArgs
     sh """
@@ -169,6 +171,7 @@ def call(Map parameters) {
     echo "  ceph_image        : ${cephImage ?: '(none)'}"
     echo "  ec_scheme         : ${ec.scheme} (${ecDataChunks}+${ecCodingChunks}, enabled=${ecDefaultPools})"
     echo "  fips              : ${enableFips}"
+    echo "  os_image_stream   : ${osImageStream ?: '(installer default)'}"
     echo "  workers           : ${workerCount} (requested ${requestedWorkers})"
 
     env.EC_SCHEME = ec.scheme.toString()
@@ -176,6 +179,7 @@ def call(Map parameters) {
     env.EC_DATA_CHUNKS = ecDataChunks.toString()
     env.EC_CODING_CHUNKS = ecCodingChunks.toString()
     env.ENABLE_FIPS = enableFips ? 'true' : 'false'
+    env.OS_IMAGE_STREAM = osImageStream
 
     return [
         contextPath      : contextPath,
