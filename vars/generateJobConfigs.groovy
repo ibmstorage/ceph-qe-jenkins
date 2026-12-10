@@ -99,7 +99,7 @@ def call(Map parameters) {
     }
 
     // Set inventory file.
-    // Precedence: explicit INVENTORY → released LIVE (EU) → shared regional → EU default.
+    // Precedence: explicit INVENTORY → released LIVE (EU) → shared IBMC default/regional.
     if ( params.INVENTORY ) {
         jobConfig.inventory = params.INVENTORY
     } else if ( jobConfig.cloudType == "ibmc" && params.RELEASE?.toLowerCase() == "released" ) {
