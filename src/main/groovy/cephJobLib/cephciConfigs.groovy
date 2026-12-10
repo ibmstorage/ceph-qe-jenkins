@@ -19,13 +19,12 @@ class cephciConfigs {
     static final String VPC_NAME = "vpc-cephci"
 
     // Shared IBMC default/regional guest setup (non-EU; drop Frankfurt mirror).
-    // Prefer pinned images over ibm-rhel-*-latest (keep gpgcheck off, no ci-sn-01).
-    // rhel-9 → 9.9, rhel-10 → 10.3 (same pinning as ibm-eu-rhel-*-latest / #35).
+    // ibm-rhel-*-latest softlinks track current guest pins (9.9 / 10.3).
     // RGW suites keep explicit ibm-eu-rhel-*-latest-rgw.yaml pins in metadata.
     static final Map IBMC_INVENTORY = [
         "rhel-8": "conf/inventory/ibm-rhel-8.10-server-bx2-4x16.yaml",
-        "rhel-9": "conf/inventory/ibm-rhel-9.9.yaml",
-        "rhel-10": "conf/inventory/ibm-rhel-10.3.yaml"
+        "rhel-9": "conf/inventory/ibm-rhel-9-latest.yaml",
+        "rhel-10": "conf/inventory/ibm-rhel-10-latest.yaml"
     ]
 
     // Released jobs stay on EU live inventories
