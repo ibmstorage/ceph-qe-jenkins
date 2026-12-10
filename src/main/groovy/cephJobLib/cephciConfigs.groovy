@@ -18,21 +18,23 @@ class cephciConfigs {
     static final String VM_FLAVOR = "bx2-2x8"
     static final String VPC_NAME = "vpc-cephci"
 
-    // Default inventory config (Frankfurt / EU — sanity, BVT, legacy VPCs)
+    // Shared IBMC default/regional guest setup (non-EU; drop Frankfurt mirror).
+    // ibm-rhel-*-latest softlinks track current guest pins (9.9 / 10.3).
+    // RGW suites keep explicit ibm-eu-rhel-*-latest-rgw.yaml pins in metadata.
     static final Map IBMC_INVENTORY = [
-        "rhel-8": "conf/inventory/ibm-eu-rhel-8.10.yaml",
-        "rhel-9": "conf/inventory/ibm-eu-rhel-9-latest.yaml",
-        "rhel-10": "conf/inventory/ibm-eu-rhel-10-latest.yaml"
+        "rhel-8": "conf/inventory/ibm-rhel-8.10-server-bx2-4x16.yaml",
+        "rhel-9": "conf/inventory/ibm-rhel-9-latest.yaml",
+        "rhel-10": "conf/inventory/ibm-rhel-10-latest.yaml"
     ]
 
-    // IBM Cloud inventory for released builds
+    // Released jobs stay on EU live inventories
     static final Map IBMC_LIVE_INVENTORY = [
         "rhel-9": "conf/inventory/ibm-eu-live-rhel-9-latest.yaml",
         "rhel-10": "conf/inventory/ibm-eu-live-rhel-10-latest.yaml"
     ]
 
     // Dallas, London, Madrid, and the Tokyo scale VPC share one inventory
-    // per RHEL version. Unlisted VPCs keep IBMC_INVENTORY (EU).
+    // per RHEL version. Unlisted VPCs keep IBMC_INVENTORY.
     static final List REGIONAL_VPCS = [
         "vpc-vivek-dallas",
         "vpc-neha-london",
@@ -40,16 +42,12 @@ class cephciConfigs {
         "vpc-scale-tokyo",
     ]
 
-    // rhel-9 → 9.8, rhel-10 → 10.2 (same pinning as ibm-eu-rhel-*-latest)
-    static final Map IBMC_REGIONAL_INVENTORY = [
-        "rhel-9" : "conf/inventory/ibm-rhel-9.9.yaml",
-        "rhel-10": "conf/inventory/ibm-rhel-10.3.yaml",
-    ]
+    // Same guest setup as IBMC_INVENTORY (regional and default are aligned)
+    static final Map IBMC_REGIONAL_INVENTORY = IBMC_INVENTORY
 
     /**
      * Resolve IBM Cloud inventory for platform + VPC.
-     * Falls back to EU IBMC_INVENTORY when the VPC is not regional or
-     * the platform is missing (e.g. rhel-8).
+     * Default and regional maps are shared; VPC list retained for overrides.
      */
     static String resolveIbmcInventory(String platform, String vpcName = null) {
         if (vpcName && REGIONAL_VPCS.contains(vpcName)) {
