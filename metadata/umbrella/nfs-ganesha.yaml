@@ -43,6 +43,23 @@ regression:
     - name: "NFS Ganesha 10.0 Features suite"
       suite: suites/umbrella/nfs/nfs-10_0_features_suite.yaml
       global-conf: conf/umbrella/nfs/1admin-7node-3client.yaml
+############################ TSM Tests - 10.0 ############################
+    - name: "NFS Ganesha TSM Basic v4.2"
+      suite: suites/umbrella/nfs/tier1-nfs-tsm-basic-v4-2.yaml
+      global-conf: conf/umbrella/nfs/1admin-5node-3client.yaml
+    - name: "NFS Ganesha TSM Basic v4.0"
+      suite: suites/umbrella/nfs/tier1-nfs-tsm-basic-v4-0.yaml
+      global-conf: conf/umbrella/nfs/1admin-5node-3client.yaml
+    - name: "NFS Ganesha TSM Grace Recover"
+      suite: suites/umbrella/nfs/tier1-nfs-tsm-grace-recover.yaml
+      global-conf: conf/umbrella/nfs/1admin-5node-3client.yaml
+    - name: "NFS Ganesha TSM Grace Open Conflict"
+      suite: suites/umbrella/nfs/tier1-nfs-tsm-grace-open-conflict.yaml
+      global-conf: conf/umbrella/nfs/1admin-5node-3client.yaml
+    - name: "NFS Ganesha TSM Grace Share Deny"
+      suite: suites/umbrella/nfs/tier1-nfs-tsm-grace-share-deny.yaml
+      global-conf: conf/umbrella/nfs/1admin-5node-3client.yaml
+#######################################################################
 
 upgrade:
   metadata:
