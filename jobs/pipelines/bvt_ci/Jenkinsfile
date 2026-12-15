@@ -197,9 +197,8 @@ pipeline {
                 }
 
                 echo "Send results to ${params.EMAIL_ADDRESS}"
-                // SPS bvt-result-verification disabled. Previously triggered for IBM (blue) builds only:
-                // def boolPublishSPS = params.BUILD_TYPE?.toLowerCase() == "ibm"
-                def boolPublishSPS = false
+                // The build team requested to trigger SPS pipeline only for blue builds.
+                def boolPublishSPS = params.BUILD_TYPE?.toLowerCase() == "ibm"
 
                 publishTestResults(
                     cephVersion: jobConfigs.cephVersion,
