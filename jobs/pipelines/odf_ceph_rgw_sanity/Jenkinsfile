@@ -17,8 +17,8 @@ pipeline {
         IBM_CLOUD_ACCOUNT_ID    = credentials('ibmc-account-id')
         IBM_COS_HMAC_ACCESS_KEY = credentials('ibm-cos-acces-key')
         IBM_COS_HMAC_SECRET_KEY = credentials('ibm-cos-secret-key')
-        AWS_ACCESS_KEY_ID       = credentials('aws-systest-access')
-        AWS_SECRET_ACCESS_KEY   = credentials('aws-systest-secret-access')
+        AWS_ACCESS_KEY_ID       = credentials('aws-ci-acces-key')
+        AWS_SECRET_ACCESS_KEY   = credentials('aws-ci-secret-key')
 
         VENV_DIR            = "${WORKSPACE}/ceph-interop/.venv"
         ODF_INTEG_VENV_DIR  = "${WORKSPACE}/ceph-odf-integration/.venv"
