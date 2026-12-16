@@ -121,7 +121,7 @@ jobsConfiguration.each { jobConfig ->
         }
 
         parameters {
-            choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud platform (aws runs on agents-aws agent)")
+            choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
             stringParam("PREFIX", "${jobConfig.fg[0]}-upgrade", "Prefix for instance name")
             choiceParam("FG", jobConfig.fg, "Ceph Component")
             choiceParam("LOG_LEVEL", jobConfig.logLevel, "Ceph CI log level")
@@ -147,6 +147,7 @@ jobsConfiguration.each { jobConfig ->
                 groovyScript {
                     script("""
                         if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
+                        if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                         return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                     """)
                     fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")

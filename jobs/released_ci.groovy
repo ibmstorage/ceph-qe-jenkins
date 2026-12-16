@@ -65,7 +65,7 @@ jobsConfiguration.each { jobConfig ->
             // Add the required parameters for the job
             parameters {
                 stringParam("PREFIX", "released", "Prefix for instance name")
-                choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud Platform to execute Tests")
+                choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud Platform to execute Tests")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "CephCI git repo")
                 stringParam("BRANCH", "main", "CephCI git branch")
                 choiceParam("LOG_LEVEL", jobConfig.logLevel, "CephCI log level")
@@ -83,6 +83,7 @@ jobsConfiguration.each { jobConfig ->
                     groovyScript {
                         script("""
                             if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
+                            if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                             return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                         """)
                         fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")

@@ -62,6 +62,12 @@ def normalizeManifestSection(section, referenceSection = null) {
 
 
 def call(Map parameters) {
+    // Guard: Only IBMC site writes to manifest
+    if (env.JENKINS_SITE && env.JENKINS_SITE != "ibmc") {
+        echo "Skipping manifest write for site '${env.JENKINS_SITE}' (only ibmc writes to manifest)"
+        return
+    }
+
     // Set commit message
     def commitMessage = "Update recipe"
 

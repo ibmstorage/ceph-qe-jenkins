@@ -14,7 +14,16 @@ class cephciConfigs {
     static final String LOG_DIR = "logs"
     static final String LOG_LEVEL = "DEBUG"
     static final String INSTANCE_PREFIX = "cephci"
-    static final String CLOUD_TYPE = "ibmc"
+    static final String CLOUD_TYPE = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? "baremetal" : "ibmc"
+    static final List VALID_CLOUDS = ["ibmc", "aws", "baremetal"]
+
+    static List getCloudChoices() {
+        if (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) {
+            return ["baremetal", "ibmc", "aws"]
+        }
+        return ["ibmc", "aws", "baremetal"]
+    }
+
     static final String VM_FLAVOR = "bx2-2x8"
     static final String VPC_NAME = "vpc-cephci"
 

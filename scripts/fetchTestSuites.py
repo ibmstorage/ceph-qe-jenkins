@@ -116,6 +116,16 @@ def get_testsuite(
         elif isinstance(cloud_inventory, str):
             inventory = cloud_inventory
 
+    # Resolve suite-level global-conf (supports string or dict per cloud/build)
+    raw_gc = test.get("global-conf", "")
+    if isinstance(raw_gc, dict):
+        if cloud and cloud in raw_gc:
+            test_global_conf = raw_gc.get(cloud, "")
+        else:
+            test_global_conf = raw_gc.get(build_type, "")
+    else:
+        test_global_conf = raw_gc or ""
+
     # Create testsuites with details
     result = {
         "name": test.get("name", "")
@@ -123,7 +133,7 @@ def get_testsuite(
         .replace(".", "_")
         .replace("-", "_"),
         "suite": test.get("suite", ""),
-        "global_conf": test.get("global-conf", ""),
+        "global_conf": test_global_conf,
         "vm_size": resolve_vm_size(test, cloud),
         "custom_config": ",".join(
             [f"{k}={v}" for k, v in test.get("custom-config", {}).items()]
@@ -173,10 +183,17 @@ def get_testsuites(metadata, job, platform, cloud, build, build_type, tag):
             continue
         testsuites[stage]["metadata"]["cloud"] = cloud
 
-        # Get global conf
-        testsuites[stage]["metadata"]["globalConf"] = stage_metadata.get(
-            "global-conf", {}
-        ).get(build_type, "")
+        # Get global conf (supports string or dict per cloud/build)
+        stage_gc = stage_metadata.get("global-conf", {})
+        if isinstance(stage_gc, dict):
+            if cloud and cloud in stage_gc:
+                testsuites[stage]["metadata"]["globalConf"] = stage_gc.get(cloud, "")
+            else:
+                testsuites[stage]["metadata"]["globalConf"] = stage_gc.get(build_type, "")
+        elif isinstance(stage_gc, str):
+            testsuites[stage]["metadata"]["globalConf"] = stage_gc
+        else:
+            testsuites[stage]["metadata"]["globalConf"] = ""
 
         # Check for custom-config
         testsuites[stage]["metadata"]["custom_config"] = ",".join(

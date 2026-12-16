@@ -18,6 +18,7 @@ github-oauth
 groovy
 jackson2-api
 job-dsl
+lockable-resources
 mailer
 matrix-auth
 metrics
