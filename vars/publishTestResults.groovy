@@ -114,7 +114,8 @@ def call(Map parameters) {
 
     // Create test artifacts Content
     def testResult = readFile file: "${resultsSummary}"
-    def ibmcCosBucketPath = logDir.replace(jobConfigs.JOB_DIR_PATH, "")
+    def sitePrefix = (env.JENKINS_SITE && env.JENKINS_SITE != "ibmc") ? "/${env.JENKINS_SITE}" : ""
+    def ibmcCosBucketPath = sitePrefix + logDir.replace(jobConfigs.JOB_DIR_PATH, "")
     def resultsUrl = "${ibmcCosBucketPath}/"
     def artifactsContent = """{
         "BuildType": "${buildType}",
