@@ -157,7 +157,18 @@ jobsConfiguration.each { jobConfig ->
                 referencedParameter("CLOUD_TYPE")
             }
 
-            choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC")
+            activeChoiceReactiveParam("VPC_NAME") {
+                description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
+                choiceType("SINGLE_SELECT")
+                groovyScript {
+                    script("""
+                        if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
+                        return ${jobConfig.vpc.inspect()}
+                    """)
+                    fallbackScript("return [\"none\"]")
+                }
+                referencedParameter("CLOUD_TYPE")
+            }
             booleanParam("ENABLE_FIREWALL", false, "Enable firewall")
             booleanParam("SKIP_SUBSCRIPTION", true, "Skip RHEL subscription")
             booleanParam("SKIP_SOS_REPORT", true, "Skip SOS report collection")

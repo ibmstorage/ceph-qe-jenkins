@@ -158,7 +158,18 @@ for (jobConfig in jobsConfiguration) {
                 if (jobConfig.enablePromotion) {
                     booleanParam("UPDATE_SANITY_RESULTS", false, "Update Sanity results to manifest")
                 }
-                choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC to create/destroy resources")
+                activeChoiceReactiveParam("VPC_NAME") {
+                    description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
+                    choiceType("SINGLE_SELECT")
+                    groovyScript {
+                        script("""
+                            if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
+                            return ${jobConfig.vpc.inspect()}
+                        """)
+                        fallbackScript("return [\"none\"]")
+                    }
+                    referencedParameter("CLOUD_TYPE")
+                }
                 stringParam("EMAIL_ADDRESS", "cephqe-devops@wwpdl.vnet.ibm.com", "Email Address")
             }
 
