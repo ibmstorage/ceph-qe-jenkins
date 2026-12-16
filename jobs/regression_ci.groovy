@@ -66,10 +66,13 @@ def generate_jobs(cfg, data) {
         description  = "IBM build"
     }
 
+    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
+
     cfg.add([
         name            : "${ceph.toLowerCase()}-${fg.toLowerCase()}-regression-ci",
         displayName     : "${ceph} - ${fg} - Regression Test Pipeline",
         fg              : [fg.toLowerCase()],
+        cloudType       : cloudType,
         cephciRepo      : cephciRepo,
         cephciBranch    : cephciBranch,
         logLevel        : logLevel,
@@ -119,7 +122,7 @@ for (jobConfig in jobsConfiguration) {
 
             // Add the required parameters for the job
             parameters {
-                choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
                 stringParam("PREFIX", "${jobConfig.fg[0]}-regression", "Prefix for instance name")
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", jobConfig.cephciRepo, "CephCI git/gitlab repo")

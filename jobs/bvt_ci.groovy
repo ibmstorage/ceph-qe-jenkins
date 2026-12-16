@@ -6,6 +6,7 @@ def generate_jobs(data) {
     def vpc = ["vpc-cephci"]
     def logLevel = ["DEBUG", "INFO", "ERROR"]
     def buildType = ["IBM", "RH"]
+    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
 
     // Set releases for Ceph versions
     def release = ["nightly", "stable", "rc", "released", "respin"]
@@ -17,6 +18,7 @@ def generate_jobs(data) {
     data.jobsConfiguration.add([
         "name": "${data.cephVersion}-bvt-ci",
         "displayName": "${data.cephVersion} - Build Verification Test Pipeline",
+        "cloudType": cloudType,
         "logLevel": logLevel,
         "vpc": vpc,
         "buildVersion": data.buildVersion,
@@ -81,7 +83,7 @@ for (jobConfig in jobsConfiguration) {
 
             // Add the required parameters for the job
             parameters {
-                choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
                 stringParam("PREFIX", "bvt", "Prefix for instance name")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")

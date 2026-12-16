@@ -57,12 +57,14 @@ def generate_jobs(data) {
     def cephciRepo        = "https://github.com/red-hat-storage/cephci.git"
     def cephciBranch      = "main"
     def buildDescription  = "IBM or RH build"
+    def cloudType         = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
 
     // Add job configuration
     data.jobsConfiguration.add([
         "name"            : "${cephVersion}-${data.fg.toLowerCase()}-upgrade-ci",
         "displayName"     : "${data.cephVersion} - ${data.fg} - Upgrade Test Pipeline",
         "fg"              : [data.fg.toLowerCase()],
+        "cloudType"       : cloudType,
         "cephciRepo"      : cephciRepo,
         "cephciBranch"    : cephciBranch,
         "logLevel"        : logLevel,
@@ -121,7 +123,7 @@ jobsConfiguration.each { jobConfig ->
         }
 
         parameters {
-            choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+            choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
             stringParam("PREFIX", "${jobConfig.fg[0]}-upgrade", "Prefix for instance name")
             choiceParam("FG", jobConfig.fg, "Ceph Component")
             choiceParam("LOG_LEVEL", jobConfig.logLevel, "Ceph CI log level")

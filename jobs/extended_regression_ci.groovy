@@ -23,11 +23,14 @@ def generate_jobs(data) {
         rhelVersion = ["rhel-10", "rhel-9"]
         buildVersion = ["10.0"]
     }
+    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
+
     // Add the job configurations
     data.jobsConfiguration.add([
         "name": "${data.cephVersion.toLowerCase()}-${data.fg.toLowerCase()}-extended-regression-ci",
         "displayName": "${data.cephVersion} - ${data.fg} - Extended Regression Test Pipeline",
         "fg": [data.fg.toLowerCase()],
+        "cloudType": cloudType,
         "logLevel": logLevel,
         "vpc": data.vpc,
         "buildVersion": buildVersion,
@@ -253,7 +256,7 @@ for (jobConfig in jobsConfiguration) {
 
             // Add the required parameters for the job
             parameters {
-                choiceParam("CLOUD_TYPE", cephciConfigs.getCloudChoices(), "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
                 stringParam("PREFIX", "${jobConfig.fg[0]}-extended-regression", "Prefix for instance name")
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
