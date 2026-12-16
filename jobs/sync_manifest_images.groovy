@@ -82,8 +82,10 @@ def job = pipelineJob("sync-manifest-images") {
         )
     }
 
-    // Triggers (optional - can be enabled for scheduled sync)
-    triggers {
-        cron('0 2 * * *')  // Daily at 2 AM
+    // Triggers (IBMC only; disabled for Tucson / Baremetal)
+    if (!(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+        triggers {
+            cron('0 2 * * *')  // Daily at 2 AM
+        }
     }
 }

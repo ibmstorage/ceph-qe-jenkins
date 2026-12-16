@@ -173,9 +173,11 @@ for (jobConfig in jobsConfiguration) {
                 stringParam("EMAIL_ADDRESS", "cephqe-devops@wwpdl.vnet.ibm.com", "Email Address")
             }
 
-            // Add trigger for cron job
-            triggers {
-                cron(jobConfig.cronExpr)
+            // Add trigger for cron job (IBMC only; disabled for Tucson / Baremetal)
+            if (jobConfig.cronExpr && !(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+                triggers {
+                    cron(jobConfig.cronExpr)
+                }
             }
         }
     }

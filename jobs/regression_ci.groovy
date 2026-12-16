@@ -173,8 +173,10 @@ for (jobConfig in jobsConfiguration) {
                 stringParam("EMAIL_ADDRESS", "ibm-ceph-qe-devops-alerts@wwpdl.vnet.ibm.com", "Email Address")
             }
 
-            triggers {
-                cron(jobConfig.cronExpr)
+            if (jobConfig.cronExpr && !(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+                triggers {
+                    cron(jobConfig.cronExpr)
+                }
             }
         }
     }

@@ -76,8 +76,10 @@ for (jobConfig in jiraReporterJobs) {
     def job = pipelineJob(jobConfig.name) {
         displayName(jobConfig.displayName)
 
-        triggers {
-            cron(jobConfig.schedule)
+        if (jobConfig.schedule && !(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+            triggers {
+                cron(jobConfig.schedule)
+            }
         }
 
         definition {

@@ -36,7 +36,9 @@ def job = pipelineJob("dns-cleanup") {
             stringParam("BRANCH", "main", "Ceph CI git branch")
         }
     }
-    triggers {
-        cron('30 00 * * *')
+    if (!(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+        triggers {
+            cron('30 00 * * *')
+        }
     }
 }

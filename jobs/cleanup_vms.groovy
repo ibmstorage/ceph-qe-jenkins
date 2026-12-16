@@ -35,7 +35,9 @@ def job = pipelineJob("cleanup_vms") {
         }
     }
 
-    triggers {
-        cron('0 10 * * *')  // Daily at 10:00 AM
+    if (!(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
+        triggers {
+            cron('0 10 * * *')  // Daily at 10:00 AM
+        }
     }
 }
