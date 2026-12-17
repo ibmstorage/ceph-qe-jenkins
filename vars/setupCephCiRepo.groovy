@@ -36,17 +36,17 @@ def call(Map parameters) {
         submoduleCfg: []
     ])
 
-    // Write the global credentials file
+    // Write the global credentials file (use cp -f on persistent agents where credentials rotate)
+    def cpFlag = (env.JENKINS_SITE && env.JENKINS_SITE != "ibmc") ? "-f" : "-n"
     withCredentials([file(credentialsId: "cephci-conf", variable: "ciConf")]) {
-        // Fixme: When credentials change then we have a problem.
-        sh("cp -n \$ciConf /home/jenkins/.cephci.yaml")
+        sh("cp ${cpFlag} \$ciConf /home/jenkins/.cephci.yaml")
     }
 
     dir("${gitDir}") {
         echo "ibmcCredFile path is: ${ibmcCredFile}"
-        // Write the platform access file (osp-cred for ibmc, aws-osp-cred for aws)
+        // Write the platform access file (osp-cred for ibmc, aws-osp-cred for aws, baremetal-cred for baremetal)
         withCredentials([file(credentialsId: credentialId, variable: "ospCred")]) {
-            sh("cp -n \$ospCred ${ibmcCredFile}")
+            sh("cp ${cpFlag} \$ospCred ${ibmcCredFile}")
         }
 
         // Setup virtual environment

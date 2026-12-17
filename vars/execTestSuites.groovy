@@ -80,7 +80,7 @@ def call(Map parameters) {
     }
 
     def inventory = parameters.get("inventory")
-    if ( ! inventory ) {
+    if ( ! inventory && cloudType != "baremetal" ) {
         throw new RuntimeException(
             "Ceph CI requires inventory file to execute tests"
         )
@@ -92,7 +92,6 @@ def call(Map parameters) {
         "--log-dir ${logDir}",
         "--cloud ${cloudType}",
         "--osp-cred ${ibmcCredFile}",
-        "--inventory ${inventory}",
         "--instances-name ${instanceName}",
         "--release ${release}",
         "--platform ${platform}",
@@ -100,6 +99,10 @@ def call(Map parameters) {
         "--global-conf ${globalConf}",
         "--suite ${suite}"
     ]
+
+    if ( inventory ) {
+        args += ["--inventory ${inventory}"]
+    }
 
     def logLevel = parameters.get("logLevel")
     args += logLevel ? ["--log-level ${logLevel}"] : []

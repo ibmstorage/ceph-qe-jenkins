@@ -41,7 +41,7 @@ VALID_JOB_KEYS = {
 }
 
 VALID_BUILDS = {"rh", "ibm", "upstream"}
-VALID_CLOUDS = {"ibmc", "aws"}
+VALID_CLOUDS = {"ibmc", "aws", "baremetal"}
 VALID_PLATFORMS = {"rhel-8", "rhel-9", "rhel-10"}
 
 # Release names that appear in file paths (e.g. conf/squid/…)
@@ -156,19 +156,26 @@ def validate_file(file_path: str) -> tuple[list[str], list[str]]:
                 errors.append(f"{sloc}: missing required field 'global-conf'")
 
             # Cross-release path references
-            for field, value in [("suite", suite_path), ("global-conf", global_conf)]:
-                wrong = _cross_release_refs(value, own_release)
-                for bad_release in wrong:
-                    # Treat cross-release global-conf as an error;
-                    # cross-release suite path is a warning (may be intentional).
-                    msg = (
-                        f"{sloc}: '{field}' references {bad_release!r} path inside "
-                        f"{own_release!r} metadata: {value}"
+            wrong_suite = _cross_release_refs(suite_path, own_release)
+            for bad_release in wrong_suite:
+                warnings.append(
+                    f"{sloc}: 'suite' references {bad_release!r} path inside "
+                    f"{own_release!r} metadata: {suite_path}"
+                )
+
+            gc_values = []
+            if isinstance(global_conf, str):
+                gc_values = [global_conf]
+            elif isinstance(global_conf, dict):
+                gc_values = [v for v in global_conf.values() if isinstance(v, str)]
+
+            for gc_val in gc_values:
+                wrong_gc = _cross_release_refs(gc_val, own_release)
+                for bad_release in wrong_gc:
+                    errors.append(
+                        f"{sloc}: 'global-conf' references {bad_release!r} path inside "
+                        f"{own_release!r} metadata: {gc_val}"
                     )
-                    if field == "global-conf":
-                        errors.append(msg)
-                    else:
-                        warnings.append(msg)
 
             # build values
             for build in suite.get("build", []):

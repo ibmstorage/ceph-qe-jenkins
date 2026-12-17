@@ -33,7 +33,11 @@ def call(Map parameters) {
     jobConfig.gitBranch = params.BRANCH ?: cephciConfigs.GIT_BRANCH
     jobConfig.logLevel = params.LOG_LEVEL ?: cephciConfigs.LOG_LEVEL
     jobConfig.cloudType = params.CLOUD_TYPE ?: cephciConfigs.CLOUD_TYPE
-    jobConfig.vmFlavor = params.VM_FLAVOR ?: (jobConfig.cloudType == "aws" ? cephciConfigs.AWS_INSTANCE_TYPE : cephciConfigs.VM_FLAVOR)
+    if ( jobConfig.cloudType == "baremetal" ) {
+        jobConfig.vmFlavor = params.VM_FLAVOR ?: ""
+    } else {
+        jobConfig.vmFlavor = params.VM_FLAVOR ?: (jobConfig.cloudType == "aws" ? cephciConfigs.AWS_INSTANCE_TYPE : cephciConfigs.VM_FLAVOR)
+    }
     jobConfig.python = cephciConfigs.PYTHON
     jobConfig.venvDir = cephciConfigs.VENV_DIR
 
@@ -94,8 +98,8 @@ def call(Map parameters) {
     // Get the VPC Name first (IBM Cloud only) so inventory can follow the VPC.
     if ( jobConfig.cloudType == "ibmc" ) {
         jobConfig.vpcName = params.VPC_NAME ?: cephciConfigs.VPC_NAME
-    } else if ( jobConfig.cloudType == "aws" ) {
-        jobConfig.vpcName = null  // Not used for AWS cleanup
+    } else {
+        jobConfig.vpcName = null  // Not used for AWS / baremetal cleanup
     }
 
     // Set inventory file.
@@ -111,6 +115,8 @@ def call(Map parameters) {
         println("IBMC inventory for vpc=${jobConfig.vpcName} platform=${jobConfig.platform}: ${jobConfig.inventory}")
     } else if ( jobConfig.cloudType == "aws" ) {
         jobConfig.inventory = cephciConfigs.AWS_INVENTORY[jobConfig.platform] ?: cephciConfigs.AWS_INVENTORY["rhel-9"]
+    } else if ( jobConfig.cloudType == "baremetal" ) {
+        jobConfig.inventory = null  // Baremetal suites specify hosts via suite conf
     } else {
         abort("Inventory file not provided for cloud type: ${jobConfig.cloudType}")
     }
@@ -146,8 +152,8 @@ def call(Map parameters) {
     }
 
     // Select repository datacenter based on cloud type
-    // AWS uses "default" (public URLs), ibmc uses "eu-de" (internal mirror)
-    def repoDC = ( jobConfig.cloudType == "aws" ) ? manifestConfigs.DEFAULT_DC : "eu-de"
+    // AWS & baremetal use "default" (public URLs), ibmc uses "eu-de" (internal mirror)
+    def repoDC = ( jobConfig.cloudType in ["aws", "baremetal"] ) ? manifestConfigs.DEFAULT_DC : "eu-de"
     // Get ceph downstream repo based on DC & platform
     jobConfig.rhsCephRepo = recipeContent."${params.RELEASE}".repositories."${repoDC}"."${jobConfig.platform}"
 
@@ -168,12 +174,13 @@ def call(Map parameters) {
             2) Manifest defaults (fallback)
     ----------------------------------------------------------------------------- */
 
-    // Collect images that need to be synced (skip for AWS cloud type)
+    // Collect images that need to be synced (skip for AWS and baremetal cloud types)
     def imagesToSync = []
+    def skipImageSync = jobConfig.cloudType in ["aws", "baremetal"]
 
     recipeContent."${params.RELEASE}".images.each { image, url ->
-        // Check if image exists in registry (skip skopeo check for AWS)
-        if ( jobConfig.cloudType != "aws" && ! checkImageInRegistry(url) ) {
+        // Check if image exists in registry (skip skopeo check when image sync is skipped)
+        if ( ! skipImageSync && ! checkImageInRegistry(url) ) {
             println("Image ${image}=${url} is not available in source registry, will sync...")
             imagesToSync << url
         }
@@ -197,8 +204,8 @@ def call(Map parameters) {
         }
     }
 
-    // Sync all missing images in batch using syncBlueImages (skip for AWS cloud type)
-    if ( jobConfig.cloudType != "aws" && imagesToSync.size() > 0 ) {
+    // Sync all missing images in batch using syncBlueImages (skip for AWS and baremetal cloud types)
+    if ( ! skipImageSync && imagesToSync.size() > 0 ) {
         println("Syncing ${imagesToSync.size()} missing image(s) to local registry...")
 
         try {
@@ -210,8 +217,8 @@ def call(Map parameters) {
             currentBuild.result = "ABORTED"
             error("Failed to sync images to local registry: ${e.getMessage()}")
         }
-    } else if ( jobConfig.cloudType == "aws" ) {
-        println("Skipping image sync to local registry for AWS cloud type")
+    } else if ( skipImageSync ) {
+        println("Skipping image sync to local registry for ${jobConfig.cloudType} cloud type")
     }
 
     // If repo is provided, use that repo instead of the manifestFile one.
@@ -299,9 +306,9 @@ def call(Map parameters) {
     jobConfig.emailBody = [jobConfig.jobDir, jobConfigs.EMAIL_BODY].join("/")
 
     // Set credential file path and credential ID based on cloud type
-    def credFileName = ( jobConfig.cloudType == "aws" ) ? "aws-osp-cred" : "osp-cred"
+    def credFileName = ( jobConfig.cloudType == "aws" ) ? "aws-osp-cred" : ( jobConfig.cloudType == "baremetal" ? "baremetal-cred" : "osp-cred" )
     jobConfig.ibmcCredFile = [jobConfig.gitDir, credFileName].join("/")
-    jobConfig.credentialId = ( jobConfig.cloudType == "aws" ) ? "aws-osp-cred" : "osp-cred"
+    jobConfig.credentialId = credFileName
 
     // Set report portal configs
     jobConfig.rpLaunchName += " ${jobConfig.job} Test Run"
@@ -328,12 +335,14 @@ def call(Map parameters) {
     }
 
     // Launch attributes
+    def siteName = env.JENKINS_SITE ?: "ibmc"
     jobConfig.rpLaunchAttributes = """[
         {"key": "BUILD_TYPE", "value": "${jobConfig.buildType}"},
         {"key": "CEPH_VERSION", "value": "${jobConfig.cephVersion}"},
         {"key": "RELEASE", "value": "${jobConfig.rhBuild}"},
         {"key": "PLATFORM", "value": "${jobConfig.cloudType}"},
         {"key": "RHEL", "value": "${jobConfig.platform}"},
+        {"key": "SITE", "value": "${siteName}"},
         {"key": "TAG", "value": "${params.TAG ?: ''}"}
     ]"""
 

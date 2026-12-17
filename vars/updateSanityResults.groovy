@@ -1,6 +1,12 @@
 // Promote nightly manifest section to stable after a passing sanity run
 
 def call(Map parameters) {
+    // Guard: Only IBMC site writes to manifest
+    if (env.JENKINS_SITE && env.JENKINS_SITE != "ibmc") {
+        echo "Skipping sanity manifest promotion for site '${env.JENKINS_SITE}' (only ibmc writes to manifest)"
+        return
+    }
+
     def manifestSection = parameters.get("manifestSection")
     if (!manifestSection) {
         throw new RuntimeException(
