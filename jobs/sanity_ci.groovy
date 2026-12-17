@@ -9,7 +9,6 @@ def generate_jobs(data) {
     def prefix = data.prefix ?: "sanity"
     def skipBuildCheck = data.skipBuildCheck != null ? data.skipBuildCheck : false
     def enablePromotion = data.enablePromotion != null ? data.enablePromotion : true
-    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
 
     // Set releases for Ceph versions
     def release = data.release ?: ["nightly", "stable"]
@@ -31,7 +30,6 @@ def generate_jobs(data) {
         "name": jobName,
         "displayName": displayName,
         "prefix": prefix,
-        "cloudType": cloudType,
         "logLevel": logLevel,
         "vpc": vpc,
         "buildVersion": data.buildVersion,
@@ -119,7 +117,7 @@ for (jobConfig in jobsConfiguration) {
 
             // Add the required parameters for the job
             parameters {
-                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud platform (aws runs on agents-aws agent)")
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")
@@ -140,7 +138,6 @@ for (jobConfig in jobsConfiguration) {
                     groovyScript {
                         script("""
                             if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
-                            if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                             return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                         """)
                         fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")
@@ -158,26 +155,13 @@ for (jobConfig in jobsConfiguration) {
                 if (jobConfig.enablePromotion) {
                     booleanParam("UPDATE_SANITY_RESULTS", false, "Update Sanity results to manifest")
                 }
-                activeChoiceReactiveParam("VPC_NAME") {
-                    description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
-                    choiceType("SINGLE_SELECT")
-                    groovyScript {
-                        script("""
-                            if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
-                            return ${jobConfig.vpc.inspect()}
-                        """)
-                        fallbackScript("return [\"none\"]")
-                    }
-                    referencedParameter("CLOUD_TYPE")
-                }
+                choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC to create/destroy resources")
                 stringParam("EMAIL_ADDRESS", "cephqe-devops@wwpdl.vnet.ibm.com", "Email Address")
             }
 
-            // Add trigger for cron job (IBMC only; disabled for Tucson / Baremetal)
-            if (jobConfig.cronExpr && !(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
-                triggers {
-                    cron(jobConfig.cronExpr)
-                }
+            // Add trigger for cron job
+            triggers {
+                cron(jobConfig.cronExpr)
             }
         }
     }

@@ -57,14 +57,12 @@ def generate_jobs(data) {
     def cephciRepo        = "https://github.com/red-hat-storage/cephci.git"
     def cephciBranch      = "main"
     def buildDescription  = "IBM or RH build"
-    def cloudType         = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
 
     // Add job configuration
     data.jobsConfiguration.add([
         "name"            : "${cephVersion}-${data.fg.toLowerCase()}-upgrade-ci",
         "displayName"     : "${data.cephVersion} - ${data.fg} - Upgrade Test Pipeline",
         "fg"              : [data.fg.toLowerCase()],
-        "cloudType"       : cloudType,
         "cephciRepo"      : cephciRepo,
         "cephciBranch"    : cephciBranch,
         "logLevel"        : logLevel,
@@ -123,7 +121,7 @@ jobsConfiguration.each { jobConfig ->
         }
 
         parameters {
-            choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+            choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud platform (aws runs on agents-aws agent)")
             stringParam("PREFIX", "${jobConfig.fg[0]}-upgrade", "Prefix for instance name")
             choiceParam("FG", jobConfig.fg, "Ceph Component")
             choiceParam("LOG_LEVEL", jobConfig.logLevel, "Ceph CI log level")
@@ -149,7 +147,6 @@ jobsConfiguration.each { jobConfig ->
                 groovyScript {
                     script("""
                         if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
-                        if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                         return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                     """)
                     fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")
@@ -157,18 +154,7 @@ jobsConfiguration.each { jobConfig ->
                 referencedParameter("CLOUD_TYPE")
             }
 
-            activeChoiceReactiveParam("VPC_NAME") {
-                description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
-                choiceType("SINGLE_SELECT")
-                groovyScript {
-                    script("""
-                        if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
-                        return ${jobConfig.vpc.inspect()}
-                    """)
-                    fallbackScript("return [\"none\"]")
-                }
-                referencedParameter("CLOUD_TYPE")
-            }
+            choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC")
             booleanParam("ENABLE_FIREWALL", false, "Enable firewall")
             booleanParam("SKIP_SUBSCRIPTION", true, "Skip RHEL subscription")
             booleanParam("SKIP_SOS_REPORT", true, "Skip SOS report collection")

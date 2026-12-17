@@ -16,12 +16,10 @@ def generate_jobs(data) {
     def logLevel = ["DEBUG", "INFO", "ERROR"]
     def buildType = ["IBM", "RH"]
     def release = ["rc", "respin"]
-    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
 
     data.jobsConfiguration.add([
         "name": "${data.cephVersion}-respin-ci",
         "displayName": "${data.cephVersion} - RC Respin Test Pipeline",
-        "cloudType": cloudType,
         "logLevel": logLevel,
         "vpc": vpc,
         "buildVersion": data.buildVersion,
@@ -65,7 +63,7 @@ for (jobConfig in jobsConfiguration) {
             }
 
             parameters {
-                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud platform (aws runs on agents-aws agent)")
                 stringParam("PREFIX", "respin", "Prefix for instance name")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")
@@ -84,7 +82,6 @@ for (jobConfig in jobsConfiguration) {
                     groovyScript {
                         script("""
                             if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
-                            if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                             return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                         """)
                         fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")
@@ -97,18 +94,7 @@ for (jobConfig in jobsConfiguration) {
                 booleanParam("SKIP_SOS_REPORT", true, "Uncheck to enable SOS Report collection")
                 stringParam("CUSTOM_CONFIG", "", "Custom configs with comma separated 'key=value' values")
                 stringParam("ADDITIONAL_ARGS", "", "Additional cephci arguments with comma separated 'key=value' values")
-                activeChoiceReactiveParam("VPC_NAME") {
-                    description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
-                    choiceType("SINGLE_SELECT")
-                    groovyScript {
-                        script("""
-                            if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
-                            return ${jobConfig.vpc.inspect()}
-                        """)
-                        fallbackScript("return [\"none\"]")
-                    }
-                    referencedParameter("CLOUD_TYPE")
-                }
+                choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC to create/destroy resources")
                 stringParam("EMAIL_ADDRESS", "cephqe-devops@wwpdl.vnet.ibm.com", "Email Address")
             }
         }

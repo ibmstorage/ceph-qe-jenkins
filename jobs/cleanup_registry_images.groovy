@@ -81,11 +81,9 @@ def job = pipelineJob("cleanup-registry-images") {
         )
     }
 
-    // Triggers - scheduled daily at 4 AM (IBMC only; disabled for Tucson / Baremetal)
-    if (!(System.getenv("JENKINS_SITE") in ["tucson", "atollon"])) {
-        triggers {
-            cron('0 4 * * *')  // Daily at 4 AM (after sync jobs at 2 AM)
-        }
+    // Triggers - scheduled daily at 4 AM
+    triggers {
+        cron('0 4 * * *')  // Daily at 4 AM (after sync jobs at 2 AM)
     }
 
     // Properties

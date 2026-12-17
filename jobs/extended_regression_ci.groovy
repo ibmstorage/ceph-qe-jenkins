@@ -23,14 +23,11 @@ def generate_jobs(data) {
         rhelVersion = ["rhel-10", "rhel-9"]
         buildVersion = ["10.0"]
     }
-    def cloudType = (System.getenv("JENKINS_SITE") in ["tucson", "atollon"]) ? ["baremetal", "ibmc", "aws"] : ["ibmc", "aws", "baremetal"]
-
     // Add the job configurations
     data.jobsConfiguration.add([
         "name": "${data.cephVersion.toLowerCase()}-${data.fg.toLowerCase()}-extended-regression-ci",
         "displayName": "${data.cephVersion} - ${data.fg} - Extended Regression Test Pipeline",
         "fg": [data.fg.toLowerCase()],
-        "cloudType": cloudType,
         "logLevel": logLevel,
         "vpc": data.vpc,
         "buildVersion": buildVersion,
@@ -256,7 +253,7 @@ for (jobConfig in jobsConfiguration) {
 
             // Add the required parameters for the job
             parameters {
-                choiceParam("CLOUD_TYPE", jobConfig.cloudType, "Cloud platform (baremetal runs on baremetal pools, aws runs on agents-aws agent)")
+                choiceParam("CLOUD_TYPE", ["ibmc", "aws"], "Cloud platform (aws runs on agents-aws agent)")
                 stringParam("PREFIX", "${jobConfig.fg[0]}-extended-regression", "Prefix for instance name")
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
@@ -278,7 +275,6 @@ for (jobConfig in jobsConfiguration) {
                     groovyScript {
                         script("""
                             if ("aws".equals(CLOUD_TYPE)) { return ["t4g.medium", "m6g.xlarge"] }
-                            if ("baremetal".equals(CLOUD_TYPE)) { return ["none"] }
                             return ["bx2-2x8", "cx2-4x8", "cx2-8x16"]
                         """)
                         fallbackScript("return [\"bx2-2x8\", \"cx2-4x8\", \"cx2-8x16\"]")
@@ -292,18 +288,7 @@ for (jobConfig in jobsConfiguration) {
                 stringParam("CUSTOM_CONFIG", "", "Custom configs with comma separated 'key=value' values")
                 stringParam("CUSTOM_IMAGES", "", "Custom images with comma separated values")
                 stringParam("ADDITIONAL_ARGS", "", "Additional cephci arguments with comma separated 'key=value' values")
-                activeChoiceReactiveParam("VPC_NAME") {
-                    description("IBM Cloud VPC to create/destroy resources (IBM Cloud only; none for baremetal/AWS)")
-                    choiceType("SINGLE_SELECT")
-                    groovyScript {
-                        script("""
-                            if ("baremetal".equals(CLOUD_TYPE) || "aws".equals(CLOUD_TYPE)) { return ["none"] }
-                            return ${jobConfig.vpc.inspect()}
-                        """)
-                        fallbackScript("return [\"none\"]")
-                    }
-                    referencedParameter("CLOUD_TYPE")
-                }
+                choiceParam("VPC_NAME", jobConfig.vpc, "IBM Cloud VPC to create/destroy resources")
                 stringParam("EMAIL_ADDRESS", "ibm-ceph-qe-devops-alerts@wwpdl.vnet.ibm.com", "Email Address")
             }
         }
