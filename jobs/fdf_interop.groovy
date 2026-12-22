@@ -74,7 +74,7 @@ def job = pipelineJob("fdf-interop") {
             stringParam(
                 "FDF_CATALOG_IMAGE",
                 "",
-                "Optional FDF catalog override — auto-resolved from cp.stg.icr.io when empty"
+                "Optional FDF catalog override — auto-resolved from preprod.icr.io when empty"
             )
 
             stringParam(

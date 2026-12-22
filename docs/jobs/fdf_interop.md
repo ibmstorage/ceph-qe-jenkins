@@ -42,7 +42,7 @@ Version resolution uses the same RHCS matrix as [ODF Interop](./odf_interop.md) 
 | Pipeline file | `odf_interop/Jenkinsfile` | `fdf_interop/Jenkinsfile` |
 | Stages after deploy | IO workloads + ocs-ci acceptance + tier-1 | IO workloads only |
 | Context (ceph-interop checkout) | `ocp-ibm-vpc-odf-internal-storage.yaml` | `ocp-ibm-vpc-fdf-internal-storage.yaml` |
-| Catalog resolve | Quay konflux (`ocs-build.sh`) | Staging ICR (`fdf-catalog.sh`) |
+| Catalog resolve | Quay konflux (`ocs-build.sh`) | Preprod ICR (`fdf-catalog.sh`) |
 | Default `ENV_NAME` | `odf-interop-{BUILD}` | `fdf-interop-{BUILD}` |
 | BVT trigger | `BUILD_TYPE=RH` + `TRIGGER_DATA_FOUNDATION_INTEROP` | `BUILD_TYPE=IBM` + `TRIGGER_DATA_FOUNDATION_INTEROP` |
 
@@ -51,10 +51,16 @@ Version resolution uses the same RHCS matrix as [ODF Interop](./odf_interop.md) 
 When `FDF_CATALOG_IMAGE` is empty:
 
 ```bash
-skopeo list-tags docker://cp.stg.icr.io/cp/df/isf-data-foundation-catalog
+skopeo list-tags docker://preprod.icr.io/cpopen/isf-data-foundation-catalog
 ```
 
-[`scripts/fdf-catalog.sh`](../../scripts/fdf-catalog.sh) uses `skopeo list-tags` with the OpenShift pull secret (`--authfile`) against staging ICR and picks the highest `v{minor}*` tag for the resolved operator channel.
+[`scripts/fdf-catalog.sh`](../../scripts/fdf-catalog.sh) uses `skopeo list-tags` with the OpenShift pull secret (`--authfile`) against preprod ICR, then picks a tag by image `.Created`:
+
+1. Candidate set = floating `v{minor}` (when present) **plus** the last 5 `v{minor}*` tags by `sort -V`
+2. `skopeo inspect` each candidate; choose the newest `.Created`
+3. Equal `.Created` → prefer floating `v{minor}` (same image either way)
+
+This allows a newer `.999` build to win when it is actually latest, without `sort -V` alone preferring a stale `v4.20.999-N`.
 
 ## Parameters
 

@@ -1,7 +1,7 @@
 /**
  * Resolve the IBM FDF catalog index image for an OCP/ODF minor version.
  *
- * Runs scripts/fdf-catalog.sh (skopeo list-tags on cp.stg.icr.io) and returns
+ * Runs scripts/fdf-catalog.sh (skopeo list-tags on preprod.icr.io) and returns
  * the tag-based pull spec. Requires pullSecretFile for ICR authentication.
  *
  * Parameters:

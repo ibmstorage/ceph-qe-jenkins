@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Resolve the latest IBM FDF catalog index image for an OCP/ODF minor version.
 #
-# Uses skopeo list-tags against the staging ICR catalog image:
-#   docker://cp.stg.icr.io/cp/df/isf-data-foundation-catalog
+# Uses skopeo list-tags against the preprod ICR catalog image:
+#   docker://preprod.icr.io/cpopen/isf-data-foundation-catalog
 #
-# Tags are filtered to v{minor}* (e.g. v4.20, v4.20.13-1) and the highest
-# semver tag is selected.
+# Tag selection by image Created time among a small candidate set:
+#   - floating v{minor} when present (e.g. v4.20)
+#   - plus the last 5 v{minor}* tags by sort -V (patches and .999)
+#   - skopeo inspect each; pick the newest .Created
+#   - equal Created → prefer floating v{minor} if it is in the tie
+#
+# Plain sort -V alone wrongly prefers stale v4.20.999-N over newer builds.
 #
 # Usage:
 #   ./fdf-catalog.sh <version>              # pull spec only
@@ -18,8 +23,8 @@
 
 set -euo pipefail
 
-REGISTRY="cp.stg.icr.io"
-REPO_PATH="cp/df/isf-data-foundation-catalog"
+REGISTRY="preprod.icr.io"
+REPO_PATH="cpopen/isf-data-foundation-catalog"
 IMAGE="docker://${REGISTRY}/${REPO_PATH}"
 OUTPUT="pullspec"
 VERSION=""
@@ -38,7 +43,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            sed -n '2,17p' "$0"
+            sed -n '2,20p' "$0"
             exit 0
             ;;
         -*)
@@ -92,18 +97,78 @@ TAGS_JSON="$(skopeo "${SKOPEO_ARGS[@]}" 2>/dev/null)" || {
 }
 
 PREFIX="v${VERSION}"
-BEST_TAG="$(jq -r --arg prefix "${PREFIX}" \
-    '.Tags[] | select(startswith($prefix))' \
-    <<< "$TAGS_JSON" 2>/dev/null | sort -V | tail -1)"
+FLOATING_TAG="${PREFIX}"
+TOP_N=5
 
-if [[ -z "$BEST_TAG" || "$BEST_TAG" == "null" ]]; then
+# All tags that start with v{minor} (v4.20, v4.20.25-1, v4.20.999-2, …)
+mapfile -t CANDIDATES < <(
+    jq -r --arg prefix "${PREFIX}" \
+        '.Tags[] | select(startswith($prefix))' \
+        <<< "$TAGS_JSON" 2>/dev/null | sort -V
+)
+
+if [[ ${#CANDIDATES[@]} -eq 0 || -z "${CANDIDATES[0]:-}" ]]; then
     echo "Error: no tag matching ${PREFIX}* found on ${REGISTRY}/${REPO_PATH}" >&2
     echo "DEBUG: available tags:" >&2
     jq -r '.Tags[]?' <<< "$TAGS_JSON" 2>/dev/null | sort -V | tail -20 >&2 || true
     exit 1
 fi
 
-echo "DEBUG: resolved tag -> ${BEST_TAG}" >&2
+# Last N by sort -V, plus floating v{minor} when present (deduped).
+mapfile -t TOP_TAGS < <(printf '%s\n' "${CANDIDATES[@]}" | tail -n "${TOP_N}")
+declare -A SEEN=()
+INSPECT_TAGS=()
+for tag in "${TOP_TAGS[@]}"; do
+    [[ -n "$tag" ]] || continue
+    [[ -n "${SEEN[$tag]:-}" ]] && continue
+    SEEN["$tag"]=1
+    INSPECT_TAGS+=("$tag")
+done
+for tag in "${CANDIDATES[@]}"; do
+    if [[ "$tag" == "$FLOATING_TAG" && -z "${SEEN[$tag]:-}" ]]; then
+        SEEN["$tag"]=1
+        INSPECT_TAGS+=("$tag")
+        break
+    fi
+done
+
+echo "DEBUG: comparing Created for: ${INSPECT_TAGS[*]}" >&2
+
+BEST_TAG=""
+BEST_CREATED=""
+for tag in "${INSPECT_TAGS[@]}"; do
+    created="$(
+        skopeo inspect --tls-verify=false --authfile "$AUTHFILE" \
+            "docker://${REGISTRY}/${REPO_PATH}:${tag}" 2>/dev/null \
+            | jq -r '.Created // empty'
+    )" || created=""
+    if [[ -z "$created" || "$created" == "null" ]]; then
+        echo "WARNING: could not read Created for ${tag}; skipping" >&2
+        continue
+    fi
+    echo "DEBUG:   ${tag} Created=${created}" >&2
+
+    if [[ -z "$BEST_TAG" ]]; then
+        BEST_TAG="$tag"
+        BEST_CREATED="$created"
+        continue
+    fi
+
+    # Newer Created wins. On equal Created, prefer floating v{minor}.
+    if [[ "$created" > "$BEST_CREATED" ]]; then
+        BEST_TAG="$tag"
+        BEST_CREATED="$created"
+    elif [[ "$created" == "$BEST_CREATED" && "$tag" == "$FLOATING_TAG" ]]; then
+        BEST_TAG="$tag"
+    fi
+done
+
+if [[ -z "$BEST_TAG" ]]; then
+    echo "Error: failed to inspect Created for any candidate tag (${INSPECT_TAGS[*]})" >&2
+    exit 1
+fi
+
+echo "DEBUG: resolved tag -> ${BEST_TAG} (Created=${BEST_CREATED})" >&2
 
 PULL_SPEC="${REGISTRY}/${REPO_PATH}:${BEST_TAG}"
 
