@@ -94,6 +94,11 @@ extended_regression:
     - name: "Test DMFG Tier-0 Cephadm"
       suite: suites/umbrella/cephadm/tier0-cephadm.yaml
       global-conf: conf/umbrella/cephadm/1admin-8node-1client-cluster.yaml
+
+    - name: "Tier-2 Cephadm Agent Comprehensive Tests"
+      suite: suites/umbrella/cephadm/tier2-cephadm-agent.yaml
+      global-conf: conf/umbrella/cephadm/1admin-4node-1client-cluster.yaml
+
 #    - name: "Test DMFG Tier-2 RHOS01 Multiple Subnet Openstack Only"
 #      suite: suites/umbrella/cephadm/tier2-rhos01-multiple-subnet-openstack-only.yaml
 #      global-conf: conf/umbrella/cephadm/rhos01-1admin-5node-multiple-subnet.yaml

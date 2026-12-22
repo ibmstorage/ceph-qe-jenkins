@@ -1,32 +1,65 @@
 # Scalability focus group. vpc-scale-tokyo.
 # Each suites entry becomes a Jenkins job when the seed job runs.
-# Paths use this release. Add the same key to metadata/tentacle/scalability.yaml
-# for the Tentacle 9.x job.
+# Paths use this release. Add the same key to metadata/umbrella/scalability.yaml
+# for the Umbrella 10.x job.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
 cephadm_agent:
   metadata:
     cloud:
       - ibmc
+    exclude_cloud:
+      - aws
+    tags:
+      - scalability
+      - cephadm-agent
+      - tier3
+
   suites:
-    - name: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+    - name: "Test Cephadm Agent Regression testing"
       suite: suites/umbrella/cephadm/tier3-cephadm-agent-scale-regression-151.yaml
       global-conf: conf/umbrella/cephadm/1admin-151node-1client-agent-scale-ibmc.yaml
-      cloud:
-        - ibmc
-      platform:
-        - rhel-9
-        - rhel-10
 
-cephfs_nfs:
+    - name: "Test CephAdm Agent burst deployment of 1000 OSDs daemons"
+      suite: suites/umbrella/scale/agent/tier3-cephadm-agent-scale-249.yaml
+      global-conf: conf/umbrella/scale/agent/249-node-agent-scale.yaml
+      custom-config:
+        parallel_max_worker: 50
+
+    - name: "Test CephAdm Agent burst deployment of 4080 OSDs daemons"
+      suite: suites/umbrella/scale/agent/tier3-cephadm-agent-scale-591.yaml
+      global-conf: conf/umbrella/scale/agent/591-node-agent-scale.yaml
+      custom-config:
+        parallel_max_worker: 50
+
+nfs:
   metadata:
     cloud:
       - ibmc
+    exclude_cloud:
+      - aws
+    tags:
+      - scalability
+      - nfs
+
   suites:
     - name: "Test Scale CephFS NFS MDS 10 Node Spec Deploy"
       suite: suites/umbrella/scale/scale-nfs-mds-spec-deploy.yaml
       global-conf: conf/umbrella/scale/10-node-scale-nfs-mds.yaml
-      cloud:
-        - ibmc
-      platform:
-        - rhel-9
-        - rhel-10
+
+rgw:
+  metadata:
+    cloud:
+      - ibmc
+    exclude_cloud:
+      - aws
+    tags:
+      - scalability
+      - rgw
+      - tier3
+  
+  suites:
+    - name: "Test RGW at scale with cephadm agent and custom config"
+      suite: suites/umbrella/scale/rgw/tier3-rgw-scale-246.yaml
+      global-conf: conf/umbrella/scale/rgw/246-node-scaled-rgw.yaml
+      custom-config:
+        parallel_max_worker: 50
