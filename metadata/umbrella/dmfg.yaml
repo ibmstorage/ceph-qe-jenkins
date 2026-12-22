@@ -30,9 +30,10 @@ regression:
     - name: "Test DMFG Tier-1 OS Tuning Profiles"
       suite: suites/umbrella/cephadm/tier1-os-tuning-profiles.yaml
       global-conf: conf/umbrella/cephadm/2admin-3node-1rgw-1client-sanity.yaml
-    - name: "Test DMFG Tier-1 Mix OS Deployment"
-      suite: suites/umbrella/cephadm/tier1-mix-os-deployment.yaml
-      global-conf: conf/umbrella/cephadm/1admin-4node-1client-mix-os.yaml
+    #  Not supported for umberalla release
+    # - name: "Test DMFG Tier-1 Mix OS Deployment"
+    #   suite: suites/umbrella/cephadm/tier1-mix-os-deployment.yaml
+    #   global-conf: conf/umbrella/cephadm/1admin-4node-1client-mix-os.yaml
     - name: "Test DMFG Tier-1 Container CLI Args"
       suite: suites/umbrella/cephadm/tier1-container-cli-args.yaml
       global-conf: conf/umbrella/cephadm/2admin-3node-1rgw-1client-sanity.yaml

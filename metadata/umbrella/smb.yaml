@@ -112,6 +112,18 @@ regression:
       vm-size:
         ibmc: cx2-8x16
         aws: m6g.xlarge
+    - name: "Test SMB ACL Policy"
+      suite: suites/umbrella/smb/tier-1-smb-acl-policy.yaml
+      global-conf: conf/umbrella/smb/1admin-4node-1client-cluster.yaml
+      vm-size:
+        ibmc: cx2-8x16
+        aws: m6g.xlarge
+    - name: "Test SMB Persistent Handles"
+      suite: suites/umbrella/smb/tier-1-smb-persistent_handles.yaml
+      global-conf: conf/umbrella/smb/1admin-4node-1client-cluster.yaml
+      vm-size:
+        ibmc: cx2-8x16
+        aws: m6g.xlarge
 extended_regression:
   metadata:
     cloud:
