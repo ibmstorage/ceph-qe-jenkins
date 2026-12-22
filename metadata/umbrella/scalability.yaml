@@ -1,7 +1,5 @@
 # Scalability focus group. vpc-scale-tokyo.
 # Each suites entry becomes a Jenkins job when the seed job runs.
-# Paths use this release. Add the same key to metadata/umbrella/scalability.yaml
-# for the Umbrella 10.x job.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
 cephadm_agent:
   metadata:
@@ -56,7 +54,7 @@ rgw:
       - scalability
       - rgw
       - tier3
-  
+
   suites:
     - name: "Test RGW at scale with cephadm agent and custom config"
       suite: suites/umbrella/scale/rgw/tier3-rgw-scale-246.yaml

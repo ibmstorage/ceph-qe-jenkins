@@ -1,7 +1,5 @@
 # Scalability focus group. vpc-scale-tokyo.
 # Each suites entry becomes a Jenkins job when the seed job runs.
-# Paths use this release. Add the same key to metadata/umbrella/scalability.yaml
-# for the Umbrella 10.0 job.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
 cephadm_agent:
   metadata:
@@ -17,7 +15,7 @@ cephadm_agent:
         - rhel-9
         - rhel-10
 
-cephfs_nfs:
+nfs:
   metadata:
     cloud:
       - ibmc
