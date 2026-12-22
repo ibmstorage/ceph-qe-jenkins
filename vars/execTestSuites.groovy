@@ -237,11 +237,16 @@ def call(Map parameters) {
     // Add IBM Cloud instance configs
     if ( cloudType == "ibmc" ) {
         // Check the VM profile type
+        // Scalability jobs set 'skipVmFlavor' as vmFlavor would override all
+        // node configurations put in place by the global config.
         def vmFlavor = parameters.get("vmFlavor")
-        if (! vmFlavor ) {
+        if ( ! vmFlavor && ! parameters.get("skipVmFlavor") ) {
             throw new RuntimeException(
                 "Ceph CI requires 'vmFlavor' parameter to execute tests"
             )
+        }
+        if ( vmFlavor ) {
+            args += ["--custom-config ibmc_profile=${vmFlavor}"]
         }
 
         // Gather the vpc Name
@@ -252,10 +257,7 @@ def call(Map parameters) {
             )
         }
 
-        args += [
-            "--custom-config ibmc_vpc=${vpcName}",
-            "--custom-config ibmc_profile=${vmFlavor}"
-        ]
+        args += ["--custom-config ibmc_vpc=${vpcName}"]
     }
 
     // Add AWS instance config (instance_type passed via custom-config)
