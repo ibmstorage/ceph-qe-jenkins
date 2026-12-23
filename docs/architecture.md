@@ -102,7 +102,7 @@ These pipelines provision cloud VMs, execute test suites from the CephCI framewo
 | Rook Defaults | `tentacle-rook-defaults-ci` | Tentacle cephci suites with `--custom-config apply-odf-defaults=true` (metadata: `metadata/tentacle/rook.yaml`) |
 | Regression | `*-regression-ci` | Full regression per Feature Group (FG) |
 | Extended Regression | `*-extended-regression-ci` | Deeper coverage for specific FGs |
-| Scalability | `scalability/scale-<release>-<suite-key>-ci` | One job per suite entry in `metadata/{tentacle,umbrella}/scalability.yaml`. Re-run the seed job after adding a suite. VPC is `vpc-scale-tokyo` |
+| Scalability | `scalability/{tentacle,umbrella}-scale-testing` | One job per release; the `SCALE_COMPONENT` parameter selects the component key (`cephadm_agent`, `nfs`, `rgw`) in `metadata/{tentacle,umbrella}/scalability.yaml`. Suites run **sequentially** — see [Shared Pipeline Pattern](#shared-pipeline-pattern). VPC is `vpc-scale-tokyo`; 48-hour build timeout |
 | Upgrade | `*-upgrade-ci` | Validates upgrade paths between Ceph versions |
 | Sanity Upgrade | `*-sanity-upgrade-ci` | Sanity check of upgrade paths |
 | Released | `*-released-ci` | Tests against a released (GA) build |
@@ -231,6 +231,14 @@ Each suite closure:
 Test suites are not hardcoded. `fetchTestSuites()` invokes `scripts/fetchTestSuites.py` which reads YAML files under `metadata/{ceph-release}/{fg}.yaml`, filtering by platform, build type, and tags. This makes it possible to add or remove test cases without touching any Jenkinsfile.
 
 Per-suite `custom-config` in metadata (for example `enable-fips-mode: true`) is exposed as `suite.custom_config` and passed to `execTestSuites` as `--custom-config key=value` on that suite only. Metadata CI jobs do not expose `ENABLE_FIPS_MODE`; use suite metadata for FIPS in CI, or test-executor / `CUSTOM_CONFIG` for ad-hoc runs.
+
+**Sequential execution (Scalability):**
+`scalability/<release>-scale-testing` follows the same six stages but deviates from the parallel template in the **Execute Suites** stage — the prepared suite stages run **one after another**, not via `parallel()`, because scale clusters are too large to provision concurrently within the cloud resource quota. Each suite stage runs under `catchError(buildResult: "FAILURE", stageResult: "FAILURE")`, so a failed suite is cleaned up in its own `finally` block, marks the build as failed, and the remaining suites still execute.
+
+Other scalability-specific behaviour:
+- `SCALE_COMPONENT` is passed to `fetchTestSuites` as the job key, selecting one component section (`cephadm_agent`, `nfs`, `rgw`) of `metadata/<release>/scalability.yaml`.
+- Per-suite `inventory` in metadata (cloud → platform → cephci inventory path) overrides the default inventory resolved by `generateJobConfigs`; `global-conf` falls back to the component-level `metadata.global-conf` when not set on the suite.
+- `skipVmFlavor` is forced on, and the build timeout is 48 hours (cluster bring-up is much larger than other jobs).
 
 ---
 

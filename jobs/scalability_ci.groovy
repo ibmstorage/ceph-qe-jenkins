@@ -1,6 +1,7 @@
 // Scalability focus group.
-// Each suite entry in metadata/<release>/scalability.yaml becomes one job
-// when the seed job runs. Umbrella is 10.0. Tentacle is 9.x.
+// One job per release (e.g. scalability/tentacle-scale-testing). The
+// SCALE_COMPONENT parameter selects the component key in
+// metadata/<release>/scalability.yaml. Umbrella is 10.0. Tentacle is 9.x.
 
 def jobsConfiguration = []
 
