@@ -40,6 +40,12 @@ VALID_JOB_KEYS = {
     "rook_defaults",
 }
 
+# Component keys allowed as top-level keys in scalability.yaml. The
+# scalability pipeline passes SCALE_COMPONENT as the job key to
+# fetchTestSuites.py. Keep in sync with the releaseMap components in
+# jobs/scalability_ci.groovy.
+SCALE_COMPONENT_KEYS = {"cephadm_agent", "nfs", "rgw"}
+
 VALID_BUILDS = {"rh", "ibm", "upstream"}
 VALID_CLOUDS = {"ibmc", "aws"}
 VALID_PLATFORMS = {"rhel-8", "rhel-9", "rhel-10"}
@@ -102,13 +108,18 @@ def validate_file(file_path: str) -> tuple[list[str], list[str]]:
         )
         return errors, warnings
 
+    # scalability.yaml files use component keys (SCALE_COMPONENT choices)
+    # as their top-level keys instead of regular job keys.
+    is_scalability = os.path.basename(file_path) == "scalability.yaml"
+    valid_keys = VALID_JOB_KEYS | SCALE_COMPONENT_KEYS if is_scalability else VALID_JOB_KEYS
+
     # ---- Per job-key -------------------------------------------------------
     for job_key, job_data in data.items():
         loc = f"{file_path}#{job_key}"
 
-        if job_key not in VALID_JOB_KEYS:
+        if job_key not in valid_keys:
             warnings.append(
-                f"{loc}: unrecognised job key {job_key!r} (expected one of {sorted(VALID_JOB_KEYS)})"
+                f"{loc}: unrecognised job key {job_key!r} (expected one of {sorted(valid_keys)})"
             )
 
         if not isinstance(job_data, dict):

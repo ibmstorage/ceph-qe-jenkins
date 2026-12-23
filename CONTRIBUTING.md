@@ -217,7 +217,9 @@ Test suite metadata lives in `metadata/<release>/<fg>.yaml`. The `validate-metad
 
 ### Allowed `job-key` values
 
-`bvt` · `sanity` · `regression` · `extended_regression` · `cephadm_agent` · `cephfs_nfs` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
+`bvt` · `sanity` · `respin` · `regression` · `extended_regression` · `cephadm_agent` · `cephfs_nfs` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
+
+`scalability.yaml` files are the exception: their top-level keys are **component keys** — `cephadm_agent` · `nfs` · `rgw` — matching the `SCALE_COMPONENT` parameter choices in `jobs/scalability_ci.groovy`, because the scalability pipeline passes the component as the job key to `fetchTestSuites`.
 
 ---
 
