@@ -9,6 +9,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, commit message co
 ## Documentation
 
 - [Architecture Overview](docs/architecture.md) — how the system is structured, pipeline categories, build flow, shared library reference, and external systems
+- [Scripts Reference](docs/scripts.md) — purpose, CLI, and calling pipeline step for each script in `scripts/`
+- [Code Review Guide](docs/code-review.md) — shared review checklist for human reviewers and AI coding agents (also referenced by `.github/copilot-instructions.md` and `.cursor/rules/`)
 - [cephci_conf structure](docs/secrets/cephci_conf.md) — lab `~/.cephci.yaml` layout (nested + host-keyed registries for #6192)
 - [ODF Interop Pipeline](docs/jobs/odf_interop.md) — deploying OCP + ODF on IBM Cloud for interoperability testing
 - [FDF Interop Pipeline](docs/jobs/fdf_interop.md) — deploying OCP + IBM Fusion Data Foundation on IBM Cloud
