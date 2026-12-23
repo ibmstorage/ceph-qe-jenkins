@@ -9,11 +9,15 @@ cephadm_agent:
     - name: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
       suite: suites/tentacle/cephadm/tier3-cephadm-agent-scale-regression-151.yaml
       global-conf: conf/tentacle/cephadm/1admin-151node-1client-agent-scale-ibmc.yaml
-      cloud:
-        - ibmc
+      inventory:
+        ibmc:
+          rhel-10: conf/inventory/ibm-rhel-10.2.yaml
+          rhel-9: conf/inventory/ibm-rhel-9.8.yaml
       platform:
         - rhel-9
         - rhel-10
+      exclude_cloud:
+        - aws
 
 nfs:
   metadata:
@@ -23,8 +27,12 @@ nfs:
     - name: "Test Scale CephFS NFS MDS 10 Node Spec Deploy"
       suite: suites/tentacle/scale/scale-nfs-mds-spec-deploy.yaml
       global-conf: conf/tentacle/scale/10-node-scale-nfs-mds.yaml
-      cloud:
-        - ibmc
+      inventory:
+        ibmc:
+          rhel-10: conf/inventory/ibm-rhel-10.2.yaml
+          rhel-9: conf/inventory/ibm-rhel-9.8.yaml
       platform:
         - rhel-9
         - rhel-10
+      exclude_cloud:
+        - aws
