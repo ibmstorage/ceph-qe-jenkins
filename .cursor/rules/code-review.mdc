@@ -1,0 +1,23 @@
+---
+description: Shared code-review checklist and repo conventions for ceph-qe-jenkins
+globs:
+alwaysApply: true
+---
+
+# ceph-qe-jenkins review rules
+
+This repository is Jenkins configuration-as-code for the IBM Storage Ceph QE lab. Before reviewing, generating, or approving changes, load and apply:
+
+- **`docs/code-review.md`** — the shared review checklist (ground rules + per-change-type checklists). Apply it to every change.
+- **`CONTRIBUTING.md`** — Conventional Commits + DCO `Signed-off-by` rules, pre-commit hooks, metadata validation.
+- **`docs/architecture.md`** — pipeline patterns, shared library, and the scalability pipeline's sequential-execution deviation.
+- **`docs/scripts.md`** — purpose and caller of every script in `scripts/`.
+
+Non-negotiables:
+
+1. Never commit directly to `main`.
+2. Every commit: Conventional Commits type prefix, subject ≤ 72 chars, `Signed-off-by:` trailer.
+3. All Groovy variables declared with `def`; per-suite closure fields bound before the parallel stage map.
+4. Test suites are metadata-driven (`metadata/<release>/<fg>.yaml`) — validate with `python3 scripts/validate_metadata.py`.
+5. No secrets in git; reference Jenkins credential IDs only.
+6. Keep `docs/architecture.md`, `docs/scripts.md`, and `CLAUDE.md` in sync with structural changes, in the same commit.

@@ -182,6 +182,10 @@ Test suite metadata lives in `metadata/<release>/<fg>.yaml`. The `validate-metad
     - name: "Unique human-readable name"          # must be unique within this job-key
       suite: suites/<release>/<fg>/tier-X_….yaml  # path relative to cephci repo
       global-conf: conf/<release>/<fg>/….yaml     # path relative to cephci repo
+      inventory:     # optional — cloud → platform → cephci inventory path (e.g. scalability)
+        ibmc:
+          rhel-9: conf/inventory/ibm-rhel-9.8.yaml
+          rhel-10: conf/inventory/ibm-rhel-10.2.yaml
       build:         # optional — omit to run for all build types
         - rh         # or ibm, upstream
       platform:      # optional — omit to run on all platforms
@@ -213,7 +217,9 @@ Test suite metadata lives in `metadata/<release>/<fg>.yaml`. The `validate-metad
 
 ### Allowed `job-key` values
 
-`bvt` · `sanity` · `regression` · `extended_regression` · `cephadm_agent` · `cephfs_nfs` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
+`bvt` · `sanity` · `respin` · `regression` · `extended_regression` · `cephadm_agent` · `cephfs_nfs` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
+
+`scalability.yaml` files are the exception: their top-level keys are **component keys** — `cephadm_agent` · `nfs` · `rgw` — matching the `SCALE_COMPONENT` parameter choices in `jobs/scalability_ci.groovy`, because the scalability pipeline passes the component as the job key to `fetchTestSuites`.
 
 ---
 
@@ -283,6 +289,8 @@ Documentation lives in [`docs/`](docs/).
 | File | Purpose |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | High-level architecture: repo layout, pipelines, agents, shared library reference |
+| [`docs/scripts.md`](docs/scripts.md) | Reference for every script in `scripts/`: purpose, CLI, and calling pipeline step |
+| [`docs/code-review.md`](docs/code-review.md) | Shared review checklist for human reviewers and AI coding agents (referenced by `.github/copilot-instructions.md`, `.cursor/rules/`, and `CLAUDE.md`) |
 | [`docs/jobs/odf_interop.md`](docs/jobs/odf_interop.md) | ODF Interop pipeline parameters and usage |
 | [`docs/jobs/fdf_interop.md`](docs/jobs/fdf_interop.md) | FDF Interop pipeline parameters and usage |
 | [`docs/jobs/sync_manifest_images.md`](docs/jobs/sync_manifest_images.md) | Image sync from manifest repo |
@@ -292,6 +300,7 @@ Keep documentation in sync with code changes:
 
 - New pipeline → add a row to the pipeline category table in `docs/architecture.md`
 - New shared library step → add a row to the `vars/` table in `docs/architecture.md`
+- New or changed script in `scripts/` → update its entry in `docs/scripts.md`
 - New external system → add a row to the External Systems table
 - New credentials → add a row to the Credential Model table
 
