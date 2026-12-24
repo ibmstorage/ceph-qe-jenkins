@@ -21,7 +21,7 @@ DEFAULT_IBM_QE_EU: dict[str, Any] = {
     "credential_profile": "ibm_qe",
     "install_method": "ignition_upi",
     "region": "eu-de",
-    "resource_group": "qe-infra",
+    "resource_group": "qe",
     "vpc_name": "vpc-ceph-integration",
     "subnet_name": "sn-ceph-integration-01",
     "security_group_name": "sg-ceph-integration",
@@ -135,25 +135,22 @@ def patch_configuration(config: dict[str, Any], args: dict[str, Any]) -> None:
     route53["hosted_zone_id"] = hosted_zone_id
     aws_profiles["route53_qe"] = route53
 
+    # Jenkins owns the IBM lab contract: always rebuild from DEFAULT_IBM_QE_EU so a
+    # stale checkout (e.g. resource_group: qe-infra, bad ssh_key_names) cannot win.
+    # Job args overlay region/vpc (and optional resource_group); worker volume comes
+    # from the build's volume_profile.
     ibm_profiles = ensure_profiles(config, "ibm_cloud")
-    ibm = ibm_profiles.get(infra_profile)
-    if not isinstance(ibm, dict):
-        ibm = dict(DEFAULT_IBM_QE_EU)
-    else:
-        ibm = dict(ibm)
-    ibm["region"] = args.get("ibm_region", ibm.get("region", "eu-de"))
-    ibm["vpc_name"] = args.get("vpc_name", ibm.get("vpc_name", "vpc-ceph-integration"))
-    # cos_region is where the COS bucket lives (au-syd); do not copy VPC region (eu-de).
-    if not ibm.get("cos_region"):
-        ibm["cos_region"] = DEFAULT_IBM_QE_EU["cos_region"]
-    # Always pin known VPC key names so a bad base config (e.g. Jenkins
-    # credential id ceph-qe-sa-svc-fips) cannot break lookup.
+    ibm = dict(DEFAULT_IBM_QE_EU)
     ibm["ssh_key_names"] = list(DEFAULT_IBM_QE_EU["ssh_key_names"])
-    worker = ibm.get("worker")
-    if not isinstance(worker, dict):
-        worker = {"profile": "bx2-16x64"}
-    else:
-        worker = dict(worker)
+    ibm["ignition_server"] = dict(DEFAULT_IBM_QE_EU["ignition_server"])
+    ibm["bootstrap"] = dict(DEFAULT_IBM_QE_EU["bootstrap"])
+    ibm["master"] = dict(DEFAULT_IBM_QE_EU["master"])
+    ibm["worker"] = dict(DEFAULT_IBM_QE_EU["worker"])
+    ibm["region"] = args.get("ibm_region", ibm["region"])
+    ibm["vpc_name"] = args.get("vpc_name", ibm["vpc_name"])
+    if args.get("resource_group"):
+        ibm["resource_group"] = str(args["resource_group"]).strip()
+    worker = dict(ibm["worker"])
     worker["volume_profile"] = args["volume_profile"]
     ibm["worker"] = worker
     ibm_profiles[infra_profile] = ibm
@@ -246,6 +243,15 @@ def main() -> int:
     print(
         f"  aws.route53_qe.hosted_zone_name={route53.get('hosted_zone_name', '')} "
         f"id={route53.get('hosted_zone_id', '')}"
+    )
+    ibm_out = (
+        config.get("ibm_cloud", {})
+        .get("profiles", {})
+        .get(str(args.get("infra_profile", "qe_eu")), {})
+    )
+    print(
+        f"  ibm_cloud.{args.get('infra_profile', 'qe_eu')}.resource_group="
+        f"{ibm_out.get('resource_group', '')}"
     )
     print(
         f"  openshift.{openshift_profile}.fips="
