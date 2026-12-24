@@ -21,7 +21,7 @@ DEFAULT_IBM_QE_EU: dict[str, Any] = {
     "credential_profile": "ibm_qe",
     "install_method": "ignition_upi",
     "region": "eu-de",
-    "resource_group": "qe-infra",
+    "resource_group": "qe",
     "vpc_name": "vpc-ceph-integration",
     "subnet_name": "sn-ceph-integration-01",
     "security_group_name": "sg-ceph-integration",
