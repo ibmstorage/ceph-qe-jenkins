@@ -3,8 +3,8 @@ Job to sync Red Hat Repository to mirror repository.
 """
 
 // Set default job configuration
-def buildVersion = ["10.0", "9.1", "9.0", "9.2", "8.1", "8.0", "7.1"]
-def rhelVersion = ["rhel-10", "rhel-9"]
+def buildVersion = ["10.0", "9.2", "9.1", "9.0", "8.1", "8.0", "7.1", "7.0", "6.1", "5.3"]
+def rhelVersion = ["rhel-10", "rhel-9", "rhel-8"]
 
 // Create job to sync RHCS repo
 def job = pipelineJob("sync-rhcs-repo") {
