@@ -103,7 +103,12 @@ scripts/ocs-build.sh --json [--stable] <version>
 
 Upserts Jenkins interop build profiles into a per-build `configuration.yaml` for the ceph-interop deployment. Reads the shipped base configuration, patches only the profile keys referenced by the deployment context for this build, and writes a new output file — the checked-out `configs/configuration.yaml` is never modified.
 
+**IBM Cloud profile:** the infra profile (default `qe_eu`) is always rebuilt from `DEFAULT_IBM_QE_EU` in the script, then overlaid with job args (`ibm_region`, `vpc_name`, optional `resource_group`, worker `volume_profile`). A stale checkout value such as `resource_group: qe-infra` cannot win. Related VPC/COS/SSH assets must live under resource group `qe` for the interop Service ID.
+
 ```bash
 python3 scripts/patch-ceph-interop-config.py \
     <base-configuration.yaml> <patch-args.json> <output-configuration.yaml>
+
+# Unit tests (stdlib unittest; no extra deps):
+python3 scripts/test_patch_ceph_interop_config.py
 ```
