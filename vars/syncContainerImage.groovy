@@ -34,8 +34,8 @@ def call(Map parameters) {
     def destContainerImage = "docker://${ibmcConfigs.IBM_NGINX_REGISTRY_HOST}:${ibmcConfigs.IBM_NGINX_REGISTRY_PORT}/"
     destContainerImage += "rh-stage/${imageName}:${containerTag}"
 
-    // Sync image to NGINX server
-    def skopeoCmd = "skopeo copy --authfile ${authFile} "
+    // Sync image to NGINX server (--all preserves multi-arch manifest lists)
+    def skopeoCmd = "skopeo copy --all --authfile ${authFile} "
     skopeoCmd += "--src-tls-verify=true --dest-tls-verify=false "
     skopeoCmd += "${srcContainerImage} ${destContainerImage}"
 

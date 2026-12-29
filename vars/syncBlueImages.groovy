@@ -4,12 +4,17 @@ def call(Map parameters) {
 
     println("Debug - Inside syncBlueImages workflow")
     def local_cr = " docker://registry.qe.ceph.lab:5000/"
-    def baseCmd = "skopeo copy --dest-tls-verify=false --authfile "
+    // --all preserves multi-arch manifest lists. Dest digests are rewritten to
+    // tags below so skopeo does not upload a single-arch manifest under a list digest.
+    def baseCmd = "skopeo copy --all --dest-tls-verify=false --authfile "
 
     def paramList = parameters.images.split("\r?\n")
 
     paramList.each { image ->
         def trimImage = image.trim()
+        if (!trimImage) {
+            return
+        }
         def srcImage = "docker://" + trimImage
         def target_repo = "ibm-stage/"
 
@@ -17,6 +22,10 @@ def call(Map parameters) {
         def imageSplit = trimImage.tokenize('/')
         def imageRegistry = imageSplit.removeAt(0)
         def imageAndTag = imageSplit.join('/')
+
+        // Pinning dest @sha256 fails for multi-arch lists (digest invalid).
+        // Match syncContainerImage: repo@sha256:DIGEST -> repo:DIGEST
+        def destImageRef = imageAndTag.replaceAll(/@sha256:/, ':')
 
         // Identify the local image repository to be used
         if ( imageRegistry == "cp.icr.io" ) {
@@ -40,7 +49,7 @@ def call(Map parameters) {
             cmdStr += srcImage
             cmdStr += local_cr
             cmdStr += target_repo
-            cmdStr += imageAndTag
+            cmdStr += destImageRef
 
             sh(script: cmdStr)
         }
