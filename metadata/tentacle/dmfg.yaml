@@ -30,7 +30,7 @@ regression:
     - name: "Test DMFG Tier-1 OS Tuning Profiles"
       suite: suites/tentacle/cephadm/tier1-os-tuning-profiles.yaml
       global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
-    #  Not supported for umberalla release
+    #  IBMC support needs to be evaluated for Mix-OS deployments
     # - name: "Test DMFG Tier-1 Mix OS Deployment"
     #   suite: suites/tentacle/cephadm/tier1-mix-os-deployment.yaml
     #   global-conf: conf/tentacle/cephadm/1admin-4node-1client-mix-os.yaml
@@ -43,18 +43,20 @@ regression:
     - name: "Test DMFG Tier-1 Node-exporter Operations"
       suite: suites/tentacle/cephadm/tier1_node_exporter_operation.yaml
       global-conf: conf/tentacle/cephadm/2admin-5node-1client-cluster.yaml
-    # - name: "Test DMFG Tier-1 OSD Crush Device Class"
-    #  suite: suites/tentacle/cephadm/tier1-osd-crush-device-class.yaml
-    #  global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
-    # - name: "Test DMFG Tier-2 Bootstrap with Spec"
-    #  suite: suites/tentacle/cephadm/tier2-bootstrap-along-with-spec-file.yaml
-    #  global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-1 OSD Crush Device Class"
+      suite: suites/tentacle/cephadm/tier1-osd-crush-device-class.yaml
+      global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-2 Bootstrap with Spec"
+      suite: suites/tentacle/cephadm/tier2-bootstrap-along-with-spec-file.yaml
+      global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
     - name: "Test DMFG Tier-2 Ceph Volume"
       suite: suites/tentacle/ceph_volume/tier2-ceph-volume.yaml
       global-conf: conf/tentacle/ceph_volume/1admin-4node-1client-ceph-volume.yaml
-    # - name: "Test DMFG Tier-2 Permissive Mode Scenarios"
-    #  suite: suites/tentacle/cephadm/tier2-permissive-mode-scenarios.yaml
-    #  global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+    - name: "Test DMFG Tier-2 Permissive Mode Scenarios"
+      suite: suites/tentacle/cephadm/tier2-permissive-mode-scenarios.yaml
+      global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+      build:
+        - rh
     - name: "Test DMFG Tier-2 RGW with Warn State"
       suite: suites/tentacle/cephadm/tier2-rgw-with-warn-state.yaml
       global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
@@ -84,6 +86,18 @@ regression:
     - name: "Test DMFG Tier-4 Service Operations"
       suite: suites/tentacle/cephadm/tier4-service-operations.yaml
       global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-2 certmgr Operations Host Level Certs"
+      suite: suites/tentacle/cephadm/tier2-certmgr-operations-host-level-certs.yaml
+      global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-2 Cephadm mgr Timeout"
+      suite: suites/tentacle/cephadm/tier2-cephadm-mgr-timeout.yaml
+      global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-2 Validate SSH Hardening"
+      suite: suites/tentacle/cephadm/tier2-validate-ssh-hardening.yaml
+      global-conf: conf/tentacle/smoke/1admin-4node-1client-bvt.yaml
+    - name: "Test DMFG Tier-1 HA-proxy Deployment"
+      suite: suites/tentacle/cephadm/tier1-haproxy-deployment.yaml
+      global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
 
 extended_regression:
   metadata:
@@ -101,15 +115,18 @@ extended_regression:
 #    - name: "Test DMFG Tier-2 RHOS01 Multiple Subnet Openstack Only"
 #      suite: suites/tentacle/cephadm/tier2-rhos01-multiple-subnet-openstack-only.yaml
 #      global-conf: conf/tentacle/cephadm/rhos01-1admin-5node-multiple-subnet.yaml
-    # - name: "Test DMFG Tier-2 Cluster Elasticity"
-    #   suite: suites/tentacle/cephadm/tier2-cluster-elasticity.yaml
-    #   global-conf: conf/tentacle/cephadm/1admin-10node-1client-cephadm-scale.yaml
+    - name: "Test DMFG Tier-2 Cluster Elasticity"
+      suite: suites/tentacle/cephadm/tier2-cluster-elasticity.yaml
+      global-conf: conf/tentacle/cephadm/1admin-10node-1client-cephadm-scale.yaml
     - name: "Test DMFG Tier-2 Ceph-MGR"
       suite: suites/tentacle/cephmgr/tier2-cephmgr.yaml
       global-conf: conf/tentacle/cephmgr/1admin-4node-1client-ceph-mgr.yaml
     # - name: "Test DMFG Tier-4 Crash Configuration"
     #   suite: suites/tentacle/cephadm/tier4-crash-configuration.yaml
     #   global-conf: conf/tentacle/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+    - name: "Test DMFG Tier-4 Bootstrap with CA-signed SSH Keys"
+      suite: suites/tentacle/cephadm/tier4-bootstrap-with-ca-signed-ssh-keys.yaml
+      global-conf: conf/tentacle/cephadm/1admin-4node-1client-cluster.yaml
 
 upgrade:
   metadata:

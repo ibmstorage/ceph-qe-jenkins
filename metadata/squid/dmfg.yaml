@@ -25,9 +25,10 @@ regression:
     - name: "Test DMFG Tier-1 OS Tuning Profiles"
       suite: suites/squid/cephadm/tier1-os-tuning-profiles.yaml
       global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
-    - name: "Test DMFG Tier-1 Mix OS Deployment"
-      suite: suites/squid/cephadm/tier1-mix-os-deployment.yaml
-      global-conf: conf/squid/cephadm/1admin-4node-1client-mix-os.yaml
+    #   IBMC support needs to be evaluated for Mix-OS deployments
+    # - name: "Test DMFG Tier-1 Mix OS Deployment"
+    #   suite: suites/squid/cephadm/tier1-mix-os-deployment.yaml
+    #   global-conf: conf/squid/cephadm/1admin-4node-1client-mix-os.yaml
     - name: "Test DMFG Tier-1 Container CLI Args"
       suite: suites/squid/cephadm/tier1-container-cli-args.yaml
       global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
@@ -49,6 +50,8 @@ regression:
     - name: "Test DMFG Tier-2 Permissive Mode Scenarios"
       suite: suites/squid/cephadm/tier2-permissive-mode-scenarios.yaml
       global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+      build:
+        - rh
     - name: "Test DMFG Tier-2 RGW with Warn State"
       suite: suites/squid/cephadm/tier2-rgw-with-warn-state.yaml
       global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
@@ -77,6 +80,37 @@ regression:
     #   global-conf: conf/squid/ceph_volume/2admin-5node-1client.yaml
     - name: "Test DMFG Tier-4 Service Operations"
       suite: suites/squid/cephadm/tier4-service-operations.yaml
+      global-conf: conf/squid/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-2 Cephadm mgr Timeout"
+      suite: suites/squid/cephadm/tier2-cephadm-mgr-timeout.yaml
+      global-conf: conf/squid/cephadm/1admin-4node-1client-cluster.yaml
+    - name: "Test DMFG Tier-1 HA-proxy Deployment"
+      suite: suites/squid/cephadm/tier1-haproxy-deployment.yaml
+      global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+
+extended_regression:
+  metadata:
+    cloud:
+      - ibmc
+      - aws
+  suites:
+    - name: "Test DMFG Tier-0 Cephadm"
+      suite: suites/squid/cephadm/tier0-cephadm.yaml
+      global-conf: conf/squid/cephadm/1admin-8node-1client-cluster.yaml
+#    - name: "Test DMFG Tier-2 RHOS01 Multiple Subnet Openstack Only"
+#      suite: suites/squid/cephadm/tier2-rhos01-multiple-subnet-openstack-only.yaml
+#      global-conf: conf/squid/cephadm/rhos01-1admin-5node-multiple-subnet.yaml
+    - name: "Test DMFG Tier-2 Cluster Elasticity"
+      suite: suites/squid/cephadm/tier2-cluster-elasticity.yaml
+      global-conf: conf/squid/cephadm/1admin-10node-1client-cephadm-scale.yaml
+    - name: "Test DMFG Tier-2 Ceph-MGR"
+      suite: suites/squid/cephmgr/tier2-cephmgr.yaml
+      global-conf: conf/squid/cephmgr/1admin-4node-1client-ceph-mgr.yaml
+    # - name: "Test DMFG Tier-4 Crash Configuration"
+    #   suite: suites/squid/cephadm/tier4-crash-configuration.yaml
+    #   global-conf: conf/squid/cephadm/2admin-3node-1rgw-1client-sanity.yaml
+    - name: "Test DMFG Tier-4 Bootstrap with CA-signed SSH Keys"
+      suite: suites/squid/cephadm/tier4-bootstrap-with-ca-signed-ssh-keys.yaml
       global-conf: conf/squid/cephadm/1admin-4node-1client-cluster.yaml
 
 upgrade:
